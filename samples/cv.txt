@@ -1,0 +1,21 @@
+Sara Example (made-up CV for testing)
+Email: sara@example.com
+
+Summary
+Junior backend developer with 2 years of Python experience, mostly building internal APIs.
+
+Experience
+Backend Developer Intern, Fictional Logistics Ltd (2025-2026)
+- Built a FastAPI service for tracking deliveries, with 12 endpoints
+- Wrote pytest tests with fake objects for the payment API
+- Moved the service from SQLite to PostgreSQL
+
+Projects
+- Library system: Flask API with SQLite, user login, borrowing rules
+- Weather bot: Python script calling a public weather API
+
+Skills
+Python, FastAPI, Flask, SQL, pytest, Git, basic Docker
+
+Education
+BSc Computer Science, Example University (2024)

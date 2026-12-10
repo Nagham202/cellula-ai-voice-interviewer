@@ -1,0 +1,154 @@
+{
+  "id": "a1b2c3",
+  "status": "done",
+  "token": "sample-token-a1b2c3",
+  "candidate_name": "Sara Example",
+  "candidate_email": "sara@example.com",
+  "voice": "female",
+  "deadline": "2026-12-20T23:59:00",
+  "job_text": "Junior Python Backend Developer (made-up job for testing)\n\nExampleCo is a fictional company building an online ordering platform.\n\nWhat you will do:\n- Build and maintain REST APIs in Python (FastAPI)\n- Write SQL queries and design simple database tables (PostgreSQL or SQLite)\n- Write automated tests with pytest\n- Package services with Docker\n\nWhat we are looking for:\n- 1-2 years of Python experience\n- Understanding of HTTP, REST and status codes\n- Basic SQL, including transactions\n- Habit of writing tests\n- Some Docker experience is a plus\n\nLocation: remote. Language: English.\n",
+  "cv_text": "Sara Example (made-up CV for testing)\nEmail: sara@example.com\n\nSummary\nJunior backend developer with 2 years of Python experience, mostly building internal APIs.\n\nExperience\nBackend Developer Intern, Fictional Logistics Ltd (2025-2026)\n- Built a FastAPI service for tracking deliveries, with 12 endpoints\n- Wrote pytest tests with fake objects for the payment API\n- Moved the service from SQLite to PostgreSQL\n\nProjects\n- Library system: Flask API with SQLite, user login, borrowing rules\n- Weather bot: Python script calling a public weather API\n\nSkills\nPython, FastAPI, Flask, SQL, pytest, Git, basic Docker\n\nEducation\nBSc Computer Science, Example University (2024)\n",
+  "questions": [
+    {
+      "id": 1,
+      "text": "How do you handle errors in Python, and when would you write your own exception class?",
+      "skill": "Python",
+      "key_points": [
+        "try / except / finally",
+        "catch specific exceptions, not bare except",
+        "custom exception for domain errors",
+        "log or re-raise instead of hiding errors"
+      ],
+      "audio": "media/a1b2c3_q1.wav"
+    },
+    {
+      "id": 2,
+      "text": "You are designing a REST endpoint to create an order. Which HTTP method and status codes would you use, and why?",
+      "skill": "REST APIs",
+      "key_points": [
+        "POST to create",
+        "201 Created on success",
+        "400 or 422 for invalid input",
+        "404 when a related item does not exist"
+      ],
+      "audio": "media/a1b2c3_q2.wav"
+    },
+    {
+      "id": 3,
+      "text": "What is a database transaction, and why does it matter when two users update the same data?",
+      "skill": "SQL",
+      "key_points": [
+        "all steps succeed or none (atomic)",
+        "commit and rollback",
+        "prevents lost updates between users",
+        "locking or isolation"
+      ],
+      "audio": "media/a1b2c3_q3.wav"
+    },
+    {
+      "id": 4,
+      "text": "How would you test a function that calls an external API?",
+      "skill": "Testing",
+      "key_points": [
+        "unit tests with pytest",
+        "replace the API with a fake or mock",
+        "test both success and failure",
+        "tests must not need the internet"
+      ],
+      "audio": "media/a1b2c3_q4.wav"
+    },
+    {
+      "id": 5,
+      "text": "Why would you run an application in Docker, and what goes into a basic Dockerfile?",
+      "skill": "Docker",
+      "key_points": [
+        "same environment on every machine",
+        "base image, copy code, install requirements, start command",
+        "secrets passed at runtime, not baked into the image"
+      ],
+      "audio": "media/a1b2c3_q5.wav"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": 1,
+      "text": "I use try and except around code that can fail, and I catch specific exceptions like ValueError instead of a bare except. For errors that belong to our business logic, like an order that is already paid, I create my own exception class. I log the error before re-raising it.",
+      "follow_up": false,
+      "follow_up_question": null
+    },
+    {
+      "question_id": 2,
+      "text": "I would use POST because we create a new order. On success I return 201 Created with the new order. If the body is invalid I return 422, and if the product does not exist, 404. In my internship I built a delivery API with exactly these codes.",
+      "follow_up": false,
+      "follow_up_question": null
+    },
+    {
+      "question_id": 3,
+      "text": "A transaction groups several database steps so they all happen or none of them do. You commit at the end or roll back if something fails.",
+      "follow_up": false,
+      "follow_up_question": null
+    },
+    {
+      "question_id": 4,
+      "text": "I would use pytest and replace the external API with a fake object, so the test does not need the internet. I would test the success case and also what happens when the API returns an error.",
+      "follow_up": false,
+      "follow_up_question": null
+    },
+    {
+      "question_id": 5,
+      "text": "Docker makes the app run the same everywhere.",
+      "follow_up": false,
+      "follow_up_question": null
+    },
+    {
+      "question_id": 5,
+      "text": "In my internship we had a Dockerfile that started from a Python image, copied the code, installed the requirements and ran uvicorn.",
+      "follow_up": true,
+      "follow_up_question": "Can you give a concrete example from a project you worked on?"
+    }
+  ],
+  "scores": [
+    {
+      "question_id": 1,
+      "score": 4,
+      "reason": "Covers all key points correctly but gives no example from experience."
+    },
+    {
+      "question_id": 2,
+      "score": 5,
+      "reason": "Covers all key points with an example from the internship."
+    },
+    {
+      "question_id": 3,
+      "score": 3,
+      "reason": "Correct but general; does not explain lost updates or locking."
+    },
+    {
+      "question_id": 4,
+      "score": 4,
+      "reason": "Covers fakes, success and failure, and no internet; no example."
+    },
+    {
+      "question_id": 5,
+      "score": 3,
+      "reason": "First answer was too short; the follow-up added the Dockerfile steps but not secrets."
+    }
+  ],
+  "report": {
+    "strengths": [
+      "Strong REST API knowledge with real experience",
+      "Good testing habits with fakes"
+    ],
+    "weak_points": [
+      "Transactions explained only in general terms",
+      "Basic Docker knowledge; did not mention secrets"
+    ],
+    "suggestion": "next round"
+  },
+  "email": {
+    "subject": "Your interview with ExampleCo: next steps",
+    "body": "Dear Sara,\n\nThank you for completing your interview for the Junior Python Backend Developer role. We were glad to hear about your API work, and we would like to invite you to the next round.\n\nBest regards,\nThe ExampleCo Hiring Team",
+    "status": "draft"
+  },
+  "video": null
+}

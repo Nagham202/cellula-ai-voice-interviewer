@@ -1,0 +1,17 @@
+[
+  {"id": 1, "skill": "Python",
+   "text": "How do you handle errors in Python, and when would you write your own exception class?",
+   "key_points": ["try / except / finally", "catch specific exceptions, not bare except", "custom exception for domain errors", "log or re-raise instead of hiding errors"]},
+  {"id": 2, "skill": "REST APIs",
+   "text": "You are designing a REST endpoint to create an order. Which HTTP method and status codes would you use, and why?",
+   "key_points": ["POST to create", "201 Created on success", "400 or 422 for invalid input", "404 when a related item does not exist"]},
+  {"id": 3, "skill": "SQL",
+   "text": "What is a database transaction, and why does it matter when two users update the same data?",
+   "key_points": ["all steps succeed or none (atomic)", "commit and rollback", "prevents lost updates between users", "locking or isolation"]},
+  {"id": 4, "skill": "Testing",
+   "text": "How would you test a function that calls an external API?",
+   "key_points": ["unit tests with pytest", "replace the API with a fake or mock", "test both success and failure", "tests must not need the internet"]},
+  {"id": 5, "skill": "Docker",
+   "text": "Why would you run an application in Docker, and what goes into a basic Dockerfile?",
+   "key_points": ["same environment on every machine", "base image, copy code, install requirements, start command", "secrets passed at runtime, not baked into the image"]}
+]

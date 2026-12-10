@@ -1,0 +1,77 @@
+{
+  "id": "a1b2c3",
+  "status": "invited",
+  "token": "sample-token-a1b2c3",
+  "candidate_name": "Sara Example",
+  "candidate_email": "sara@example.com",
+  "voice": "female",
+  "deadline": "2026-12-20T23:59:00",
+  "job_text": "Junior Python Backend Developer (made-up job for testing)\n\nExampleCo is a fictional company building an online ordering platform.\n\nWhat you will do:\n- Build and maintain REST APIs in Python (FastAPI)\n- Write SQL queries and design simple database tables (PostgreSQL or SQLite)\n- Write automated tests with pytest\n- Package services with Docker\n\nWhat we are looking for:\n- 1-2 years of Python experience\n- Understanding of HTTP, REST and status codes\n- Basic SQL, including transactions\n- Habit of writing tests\n- Some Docker experience is a plus\n\nLocation: remote. Language: English.\n",
+  "cv_text": "Sara Example (made-up CV for testing)\nEmail: sara@example.com\n\nSummary\nJunior backend developer with 2 years of Python experience, mostly building internal APIs.\n\nExperience\nBackend Developer Intern, Fictional Logistics Ltd (2025-2026)\n- Built a FastAPI service for tracking deliveries, with 12 endpoints\n- Wrote pytest tests with fake objects for the payment API\n- Moved the service from SQLite to PostgreSQL\n\nProjects\n- Library system: Flask API with SQLite, user login, borrowing rules\n- Weather bot: Python script calling a public weather API\n\nSkills\nPython, FastAPI, Flask, SQL, pytest, Git, basic Docker\n\nEducation\nBSc Computer Science, Example University (2024)\n",
+  "questions": [
+    {
+      "id": 1,
+      "text": "How do you handle errors in Python, and when would you write your own exception class?",
+      "skill": "Python",
+      "key_points": [
+        "try / except / finally",
+        "catch specific exceptions, not bare except",
+        "custom exception for domain errors",
+        "log or re-raise instead of hiding errors"
+      ],
+      "audio": null
+    },
+    {
+      "id": 2,
+      "text": "You are designing a REST endpoint to create an order. Which HTTP method and status codes would you use, and why?",
+      "skill": "REST APIs",
+      "key_points": [
+        "POST to create",
+        "201 Created on success",
+        "400 or 422 for invalid input",
+        "404 when a related item does not exist"
+      ],
+      "audio": null
+    },
+    {
+      "id": 3,
+      "text": "What is a database transaction, and why does it matter when two users update the same data?",
+      "skill": "SQL",
+      "key_points": [
+        "all steps succeed or none (atomic)",
+        "commit and rollback",
+        "prevents lost updates between users",
+        "locking or isolation"
+      ],
+      "audio": null
+    },
+    {
+      "id": 4,
+      "text": "How would you test a function that calls an external API?",
+      "skill": "Testing",
+      "key_points": [
+        "unit tests with pytest",
+        "replace the API with a fake or mock",
+        "test both success and failure",
+        "tests must not need the internet"
+      ],
+      "audio": null
+    },
+    {
+      "id": 5,
+      "text": "Why would you run an application in Docker, and what goes into a basic Dockerfile?",
+      "skill": "Docker",
+      "key_points": [
+        "same environment on every machine",
+        "base image, copy code, install requirements, start command",
+        "secrets passed at runtime, not baked into the image"
+      ],
+      "audio": null
+    }
+  ],
+  "answers": [],
+  "scores": [],
+  "report": null,
+  "email": null,
+  "video": null
+}

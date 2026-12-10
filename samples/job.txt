@@ -1,0 +1,18 @@
+Junior Python Backend Developer (made-up job for testing)
+
+ExampleCo is a fictional company building an online ordering platform.
+
+What you will do:
+- Build and maintain REST APIs in Python (FastAPI)
+- Write SQL queries and design simple database tables (PostgreSQL or SQLite)
+- Write automated tests with pytest
+- Package services with Docker
+
+What we are looking for:
+- 1-2 years of Python experience
+- Understanding of HTTP, REST and status codes
+- Basic SQL, including transactions
+- Habit of writing tests
+- Some Docker experience is a plus
+
+Location: remote. Language: English.
