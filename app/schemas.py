@@ -23,6 +23,11 @@ class Answer(BaseModel):
     text: str
     follow_up: bool = False
     follow_up_question: str | None = None
+    # the video of this answer, for the review page (None if nothing was recorded)
+    media: str | None = None
+    # how much of the answer the camera looked covered: 0 never, 1 all the time
+    # (None if nothing was recorded)
+    camera_covered: float | None = Field(default=None, ge=0, le=1)
 
 
 class Score(BaseModel):
