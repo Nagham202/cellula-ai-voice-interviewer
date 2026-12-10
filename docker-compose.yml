@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    image: ai-interviewer:dev
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      # Ollama running natively on the Mac (fast, uses the GPU).
+      # With the ollama profile below, use http://ollama:11434 instead.
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+    volumes:
+      - app-data:/app/data
+      - media:/app/media
+    healthcheck:
+      # the slim image has no curl, so ask Python
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks: [interviewer]
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    profiles: [ollama]
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 6g
+    restart: unless-stopped
+    networks: [interviewer]
+
+volumes:
+  app-data:
+  media:
+  ollama-models:
+
+networks:
+  interviewer:

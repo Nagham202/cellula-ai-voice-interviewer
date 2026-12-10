@@ -1,0 +1,13 @@
+.env
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+media/
+tests/
+evals/
+report/
+.DS_Store
+.vscode/
