@@ -27,31 +27,31 @@ The camera was covered on purpose in these screenshots.
 
 **1. Lobby:** the candidate turns on the camera and microphone, reads the rules and agrees to be recorded.
 
-![Lobby](screenshots/1-lobby.png)
+![Lobby](screenshots/lobby.png)
 
 **2. Covered camera warning:** shown when the camera picture is very dark or has no details. The candidate can still start.
 
-![Covered camera warning](screenshots/2-lobby-camera-covered.png)
+![Covered camera warning](screenshots/lobby-camera-covered.png)
 
 **3. The interviewer speaks:** the question is spoken only, never shown on screen.
 
-![The interviewer speaks](screenshots/3-room-speaking.png)
+![The interviewer speaks](screenshots/room-speaking.png)
 
 **4. Recording:** the candidate answers and presses Done answering, for up to 2 minutes.
 
-![Recording](screenshots/4-room-recording.png)
+![Recording](screenshots/room-recording.png)
 
 **5. Help:** the rules again, at any time.
 
-![Help](screenshots/5-help.png)
+![Help](screenshots/help.png)
 
 **6. End interview:** the page asks before ending the interview early.
 
-![End interview](screenshots/6-end-dialog.png)
+![End interview](screenshots/end-dialog.png)
 
 **7. The end:** the candidate sees a thank-you page, never the results.
 
-![The end](screenshots/7-finished.png)
+![The end](screenshots/finished.png)
 
 ## What is different from the work split, and why
 
