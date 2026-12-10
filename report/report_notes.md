@@ -15,6 +15,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - **`graph.py` + fake nodes** (2026-12-10): LangGraph state = the `InterviewRecord` Pydantic model itself, so nodes get a typed record and bad node output (e.g. score 9) is caught. Nodes live in each owner's folder (`app/setup/nodes.py`, `app/interview/nodes.py`, `app/review/nodes.py`); `graph.py` only wires them in order with `_chain()`, so swapping fakes for real nodes doesn't touch it. Graphs: setup = question_agent; interview = speak_questions → transcribe_answers → interviewer_agent; review = evaluator_agent → report_writer → email_writer. `run_stage(stage, id)` loads, invokes, and saves only the fields in `OWNED_FIELDS[stage]` **that the graph actually changed**. `run_full_interview()` runs all three for the end-to-end test.
 - **`main.py`** (2026-12-10): FastAPI app with logging (`time level module: message`, level from `LOG_LEVEL`), `/health` (opens the SQLite file; 200 with status ok and the LLM provider, or 503 if the database is down), and two error handlers: `LLMUnavailableError` becomes 503 (service down, try later) and `LLMError` becomes 502 (the AI answered with something unusable). Each stage has its own `APIRouter` in `app/<stage>/routes.py`, included by `main.py`, so teammates add endpoints without editing the shared file. `/static` and `/media` are served as files (audio for Person 2).
 - **Docker Compose** (2026-12-10, branch `setup`): `Dockerfile` on `python:3.12-slim-bookworm`, runs as a non-root user, copies only what the app needs (`.dockerignore` keeps out `.env`, `.git`, tests, data). Compose: `app` service with `env_file: .env`, named volumes `app-data` (SQLite) and `media`, a health check calling `/health` with Python (the slim image has no curl), `restart: unless-stopped`, its own network. **Ollama is optional** (profile `ollama`, pinned `ollama/ollama:0.40.21`, 6 GB memory limit, model volume). Reason: on Apple Silicon, Docker containers can't use the Mac GPU, so Ollama in Docker is CPU-only and slow; the native Ollama app uses Metal. The default is native Ollama, reached from the container through `host.docker.internal:11434`. Docker Desktop on this laptop has 8 GB for containers, so an 8B model in Docker would be tight anyway.
+- **CI** (2026-12-10): `.github/workflows/ci.yml` runs on every push and pull request. Job `tests`: Python 3.12, pip cache, install `requirements.txt`, `pytest -q`; no `.env` and no secrets, so the fake LLM is used. Job `docker-build`: builds the image, which catches a broken `Dockerfile` (e.g. when audio packages are added). Kept minimal: no linting and no coverage, which can be added later if there is time.
 
 ## Results
 
@@ -24,6 +25,8 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Day 1 skeleton committed locally (2026-12-10): 47 files, 42 tests passing.
 
 - `docker compose up`: app becomes `healthy`, `/health` returns ok, runs as `appuser`; a record saved inside the container is still there after `docker compose down` + `up` (named volume works).
+
+- CI simulated locally: fresh `git clone`, fresh venv, no `.env`, `pytest -q` gives 42 passed.
 
 ## Problems
 
