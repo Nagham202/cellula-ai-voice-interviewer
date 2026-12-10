@@ -21,6 +21,21 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000/health. You should see `{"status":"ok","llm_provider":"fake"}`.
 
+## Run with Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose ps              # app should be "healthy"
+docker compose logs -f app
+docker compose down            # stop (data is kept in Docker volumes)
+```
+
+Ollama: on a Mac, install the Ollama app and run it natively (it uses the GPU; inside
+Docker it can only use the CPU). The app container reaches it automatically. To run
+Ollama inside Docker instead, set `OLLAMA_BASE_URL_DOCKER=http://ollama:11434` in `.env`
+and start with `docker compose --profile ollama up -d`.
+
 ## How it fits together
 
 Three stages, each run by its own small LangGraph graph, meet only in one shared
