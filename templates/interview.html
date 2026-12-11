@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your interview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/interview/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <circle cx="13" cy="13" r="4" fill="currentColor"></circle>
+        </svg>
+        <span>AI Interviewer</span>
+      </div>
+    </header>
+
+    <!-- Screen 1: before the interview -->
+    <main id="lobby" class="lobby">
+      <section class="check" aria-label="Camera and microphone check">
+        <div class="camera">
+          <video id="lobby-video" autoplay muted playsinline></video>
+          <span class="chip">Camera preview</span>
+          <button id="devices-button" class="secondary" type="button">Turn on camera and microphone</button>
+        </div>
+        <p id="devices-error" class="error" hidden></p>
+        <p id="camera-warning" class="warning" hidden>Your camera looks covered or too dark. Uncover it or add some light, so the hiring team can see you.</p>
+        <div class="devices">
+          <div class="device">
+            <span class="device-name">Camera</span>
+            <span id="camera-status" class="status">Not on yet</span>
+          </div>
+          <div class="device">
+            <span class="device-name">Microphone</span>
+            <div class="meter"><div id="lobby-level" class="level"></div></div>
+            <span id="mic-status" class="status">Say a few words</span>
+          </div>
+          <p class="tip">Find a quiet place. Use headphones if you have them.</p>
+        </div>
+      </section>
+
+      <section class="intro">
+        <span class="eyebrow">Before you start</span>
+        <h1>Welcome to your interview</h1>
+        <p class="sub">It takes about 15 minutes.</p>
+        <ol class="rules">
+          <li><b>Listen, there is no text.</b> The interviewer asks every question out loud. Questions are not shown on screen, like a real interview.</li>
+          <li><b>5 seconds, then you answer.</b> After each question you get 5 seconds. Then recording starts by itself.</li>
+          <li><b>Press Done when you finish.</b> Speak for up to 2 minutes. Press Done answering when you finish.</li>
+          <li><b>Ask if you need to.</b> Say “Can you repeat that?” or “What do you mean?” at any time. It never counts against you.</li>
+          <li><b>Expect a follow-up.</b> The interviewer may ask one short extra question about something you said.</li>
+          <li><b>Stay until the end.</b> The interview ends after the closing words, or when you press End interview. Keep this page open.</li>
+        </ol>
+        <p class="note">Your accent and grammar are not scored. Your video and voice are shared only with the hiring team for this job.</p>
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          I agree that my video and voice will be recorded for this job application.
+        </label>
+        <p id="start-error" class="error" hidden></p>
+        <button id="start-button" class="primary" type="button" disabled>Start interview</button>
+      </section>
+    </main>
+
+    <!-- Screen 2: the interview. data-state decides what is shown: speaking, countdown, recording, thinking, problem or ending -->
+    <main id="room" class="room" data-state="speaking" hidden>
+      <div class="progress">
+        <div id="progress-bars" class="bars"></div>
+        <span id="progress-text"></span>
+      </div>
+
+      <div class="tiles">
+        <div class="tile ai-tile">
+          <div id="ring" class="ring">
+            <div class="core">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 10v4"></path><path d="M8 7v10"></path><path d="M12 4v16"></path><path d="M16 7v10"></path><path d="M20 10v4"></path>
+              </svg>
+            </div>
+          </div>
+          <span class="chip"><span class="dot"></span><span id="ai-state"></span></span>
+          <div class="name"><b>Interviewer</b><span id="ai-caption"></span></div>
+        </div>
+
+        <div class="tile you-tile">
+          <video id="room-video" autoplay muted playsinline></video>
+          <span class="chip rec-chip"><span class="dot"></span>REC <span id="rec-time">0:00</span></span>
+          <div class="countdown">
+            <span id="countdown-number">5</span>
+            <p>Recording starts</p>
+          </div>
+          <div class="name"><b>You</b></div>
+          <div class="mini-meter"><div id="room-level" class="level"></div></div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <div class="turn-status">
+          <div class="indicator" aria-hidden="true">
+            <svg class="icon-speaker" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+            </svg>
+            <span id="indicator-number" class="icon-number"></span>
+            <span class="icon-rec"></span>
+            <span class="icon-dots"><i></i><i></i><i></i></span>
+            <span class="icon-alert">!</span>
+          </div>
+          <div class="status-text">
+            <p id="status-title" class="status-title"></p>
+            <p id="status-sub" class="status-sub"></p>
+            <div class="answer-bar"><div id="answer-used"></div></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="help-button" class="icon-button" type="button" aria-label="How this works">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"></path><path d="M12 17.5h.01"></path>
+            </svg>
+          </button>
+          <button id="done-button" class="primary" type="button" disabled>Done answering</button>
+          <button id="retry-button" class="primary retry" type="button">Try again</button>
+          <button id="end-button" class="danger" type="button">End interview</button>
+        </div>
+      </div>
+
+      <p class="room-note">Your accent and grammar are not scored. Need the question again? Just ask the interviewer.</p>
+    </main>
+
+    <!-- Screen 3: the end -->
+    <main id="finished" class="finished" hidden>
+      <div class="finished-card">
+        <div class="check-mark">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        </div>
+        <h1>Thank you. Your interview is complete.</h1>
+        <p>Your answers were sent to the hiring team. They will review your interview and contact you by email.</p>
+        <p class="small">You can close this page now. Results are shared by the hiring team, not on this page.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Asks before the candidate ends the interview early -->
+  <dialog id="end-dialog" class="dialog" aria-labelledby="end-title">
+    <h2 id="end-title">End the interview now?</h2>
+    <p>Questions you have not answered yet will be saved as not answered. You can't come back after you end it.</p>
+    <div class="dialog-buttons">
+      <button id="keep-going" class="secondary" type="button">Keep going</button>
+      <button id="confirm-end" class="danger" type="button">End interview</button>
+    </div>
+  </dialog>
+
+  <!-- The rules again, for a candidate who forgot them -->
+  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How this works</h2>
+    <ul>
+      <li>Listen to each question. It is not shown on screen.</li>
+      <li>Recording starts 5 seconds after the question.</li>
+      <li>Press Done answering when you finish, up to 2 minutes.</li>
+      <li>Say “Can you repeat that?” or “What do you mean?” if you need it. It does not count as an answer.</li>
+    </ul>
+    <div class="dialog-buttons">
+      <button id="close-help" class="primary" type="button">Got it</button>
+    </div>
+  </dialog>
+
+  <script src="/static/interview/interview.js"></script>
+</body>
+</html>
