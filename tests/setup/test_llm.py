@@ -7,7 +7,8 @@ from app.schemas import Question
 
 def test_fake_questions_are_5_valid_questions_with_key_points():
     data = llm.ask_llm_json("any prompt", task="questions")
-    questions = TypeAdapter(list[Question]).validate_python(data)
+    items = [{"id": i, **q} for i, q in enumerate(data["questions"], start=1)]
+    questions = TypeAdapter(list[Question]).validate_python(items)
     assert len(questions) == 5
     assert all(3 <= len(q.key_points) <= 4 for q in questions)
 

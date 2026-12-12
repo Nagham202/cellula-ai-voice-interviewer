@@ -137,7 +137,7 @@ def test_llm_down_shows_message_and_saves_nothing(monkeypatch):
     def llm_down(*args, **kwargs):
         raise llm.LLMUnavailableError("Ollama is not running")
 
-    monkeypatch.setattr("app.setup.nodes.ask_llm_json", llm_down)
+    monkeypatch.setattr("app.setup.question_agent.ask_llm_json", llm_down)
     response = post(form())
     assert response.status_code == 503
     assert "not available" in response.text
