@@ -10,7 +10,7 @@ Only made-up job descriptions and CVs are used, never real people's data.
 
 | Stage | Owner | What it does | Status |
 |---|---|---|---|
-| Setup | Person 1 | Recruiter page, Question agent, invitation email | Done |
+| Setup | Person 1 | Recruiter pages, Question agent, invitation email ([details](app/setup/README.md)) | Done |
 | Interview | Person 2 | Live voice interview with follow-ups ([details](app/interview/README.md)) | Done |
 | Review | Person 3 | Scores, report, feedback email after approval | In progress (fake nodes for now) |
 
