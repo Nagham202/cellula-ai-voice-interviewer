@@ -11,6 +11,8 @@ services:
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
       # Mailpit from the mail profile below. For a real server, set SMTP_HOST_DOCKER to it.
       SMTP_HOST: ${SMTP_HOST_DOCKER:-mailpit}
+      # with the tunnel profile, invitation links use the tunnel's address
+      TUNNEL_METRICS_URL: ${TUNNEL_METRICS_URL_DOCKER:-http://tunnel:2000}
     volumes:
       - app-data:/app/data
       - media:/app/media
@@ -53,6 +55,17 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
+    networks: [interviewer]
+
+  # a free Cloudflare quick tunnel: a public https address for the candidate page, no account needed
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: [tunnel]
+    # TUNNEL_TARGET=http://host.docker.internal:8000 to share uvicorn running on the Mac instead
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url ${TUNNEL_TARGET:-http://app:8000}
+    ports:
+      - "127.0.0.1:2000:2000"
     restart: unless-stopped
     networks: [interviewer]
 
