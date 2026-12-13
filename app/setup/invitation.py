@@ -41,7 +41,7 @@ def check_can_invite(record: InterviewRecord) -> None:
 def invitation_text(record: InterviewRecord, link: str) -> str:
     return BODY.format(
         name=record.candidate_name,
-        job_title=_job_title(record.job_text),
+        job_title=job_title(record.job_text),
         link=link,
         deadline=record.deadline.strftime("%A %d %B %Y, %H:%M"),
     )
@@ -52,7 +52,7 @@ def send_invitation(record: InterviewRecord, link: str) -> None:
     send_email(record.candidate_email, SUBJECT, invitation_text(record, link))
 
 
-def _job_title(job_text: str) -> str:
+def job_title(job_text: str) -> str:
     # the first non-empty line of a job description is almost always the title
     for line in job_text.splitlines():
         if line.strip():

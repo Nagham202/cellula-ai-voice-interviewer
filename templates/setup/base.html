@@ -11,14 +11,17 @@
 <body>
   <div class="page">
     <header class="top">
-      <a class="brand" href="/setup">
+      <a class="brand" href="/setup/interviews">
         <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
           <circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2"></circle>
           <circle cx="13" cy="13" r="4" fill="currentColor"></circle>
         </svg>
         <span>AI Interviewer</span>
       </a>
-      <span class="role">Recruiter</span>
+      <nav class="nav">
+        <a class="nav-link {% block nav_list %}{% endblock %}" href="/setup/interviews">Interviews</a>
+        <a class="nav-link {% block nav_new %}{% endblock %}" href="/setup">New interview</a>
+      </nav>
     </header>
 
     <main>
