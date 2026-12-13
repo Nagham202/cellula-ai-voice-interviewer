@@ -1,3 +1,125 @@
-from fastapi import APIRouter
+import logging
+import secrets
+from datetime import datetime, timedelta
+from pathlib import Path
 
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
+from pydantic_core import to_jsonable_python
+
+from app import store
+from app.config import settings
+from app.graph import GRAPHS
+from app.llm import LLMError, LLMUnavailableError
+from app.schemas import InterviewRecord
+from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
+
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["setup"])
+templates = Jinja2Templates(directory=Path(__file__).parent.parent.parent / "templates")
+
+
+def interview_link(record: InterviewRecord) -> str:
+    return f"{settings.public_base_url.rstrip('/')}/interview/{record.token}"
+
+
+@router.get("/setup")
+def new_interview_form(request: Request):
+    default_deadline = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
+    return templates.TemplateResponse(
+        request, "setup/new_interview.html",
+        {"form": {"voice": "female", "deadline": default_deadline}},
+    )
+
+
+@router.post("/setup/interviews")
+async def create_interview(
+    request: Request,
+    candidate_name: str = Form(...),
+    candidate_email: str = Form(...),
+    voice: str = Form("female"),
+    deadline: str = Form(...),
+    job_text: str = Form(""),
+    cv_text: str = Form(""),
+    job_file: UploadFile | None = File(None),
+    cv_file: UploadFile | None = File(None),
+):
+    form = {
+        "candidate_name": candidate_name, "candidate_email": candidate_email,
+        "voice": voice, "deadline": deadline, "job_text": job_text, "cv_text": cv_text,
+    }
+
+    def show_error(message: str, status: int = 400):
+        return templates.TemplateResponse(
+            request, "setup/new_interview.html",
+            {"form": form, "error": message}, status_code=status,
+        )
+
+    try:
+        job = await _text_or_file(job_text, job_file, "job description")
+        cv = await _text_or_file(cv_text, cv_file, "CV")
+        record = InterviewRecord(
+            id=secrets.token_hex(3),
+            candidate_name=candidate_name.strip(),
+            candidate_email=candidate_email.strip(),
+            voice=voice,
+            deadline=deadline,
+            job_text=job,
+            cv_text=cv,
+        )
+    except DocumentError as e:
+        return show_error(str(e))
+    except ValidationError as e:
+        return show_error(_readable(e))
+
+    if "@" not in record.candidate_email:
+        return show_error("Please enter a valid candidate email.")
+    if record.deadline <= datetime.now():
+        return show_error("The deadline must be in the future.")
+
+    # generate the questions before saving, so a failed LLM call leaves nothing half-made
+    try:
+        result = GRAPHS["setup"].invoke(record)
+        record = InterviewRecord.model_validate(
+            {**record.model_dump(mode="json"), "questions": to_jsonable_python(result["questions"])}
+        )
+    except LLMUnavailableError as e:
+        log.error("Question agent: LLM unavailable: %s", e)
+        return show_error("The AI service is not available right now. Please try again in a minute.", 503)
+    except (LLMError, ValidationError) as e:
+        log.error("Question agent gave unusable questions: %s", e)
+        return show_error("The AI returned questions we couldn't use. Please try again.", 502)
+
+    store.create(record)
+    log.info("Created interview %s with %d questions", record.id, len(record.questions))
+    # redirect, so refreshing the page doesn't create a second interview
+    return RedirectResponse(f"/setup/interviews/{record.id}", status_code=303)
+
+
+@router.get("/setup/interviews/{interview_id}")
+def show_interview(request: Request, interview_id: str):
+    record = store.get(interview_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Interview not found")
+    return templates.TemplateResponse(
+        request, "setup/interview_created.html",
+        {"record": record, "link": interview_link(record)},
+    )
+
+
+async def _text_or_file(text: str, upload: UploadFile | None, label: str) -> str:
+    # browsers send an empty file field when nothing was chosen
+    if upload is not None and upload.filename:
+        # read one byte past the limit: enough to know it's too big, without loading it all
+        return read_document(upload.filename, await upload.read(MAX_UPLOAD_BYTES + 1))
+    if text.strip():
+        return text.strip()
+    raise DocumentError(f"Please paste the {label} or upload it as a PDF or TXT file.")
+
+
+def _readable(error: ValidationError) -> str:
+    first = error.errors()[0]
+    field = first["loc"][0] if first["loc"] else "input"
+    return f"Please check the {field}: {first['msg']}."

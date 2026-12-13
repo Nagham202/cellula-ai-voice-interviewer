@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New interview</title>
+  <link rel="stylesheet" href="/static/setup/style.css">
+</head>
+<body>
+  <main>
+    <h1>New interview</h1>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="/setup/interviews" enctype="multipart/form-data">
+      <fieldset>
+        <legend>Candidate</legend>
+        <label>Name
+          <input name="candidate_name" required value="{{ form.candidate_name or '' }}">
+        </label>
+        <label>Email
+          <input name="candidate_email" type="email" required value="{{ form.candidate_email or '' }}">
+        </label>
+        <label>Interviewer voice
+          <select name="voice">
+            <option value="female" {% if form.voice == 'female' %}selected{% endif %}>Female</option>
+            <option value="male" {% if form.voice == 'male' %}selected{% endif %}>Male</option>
+          </select>
+        </label>
+        <label>Deadline
+          <input name="deadline" type="datetime-local" required value="{{ form.deadline or '' }}">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Job description</legend>
+        <textarea name="job_text" rows="8" placeholder="Paste the job description...">{{ form.job_text or '' }}</textarea>
+        <label>or upload a PDF / TXT (max 2 MB)
+          <input name="job_file" type="file" accept=".pdf,.txt">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>CV</legend>
+        <textarea name="cv_text" rows="8" placeholder="Paste the CV...">{{ form.cv_text or '' }}</textarea>
+        <label>or upload a PDF / TXT (max 2 MB)
+          <input name="cv_file" type="file" accept=".pdf,.txt">
+        </label>
+      </fieldset>
+
+      <p class="note">Use made-up job descriptions and CVs only.</p>
+      <button type="submit">Create interview and generate questions</button>
+    </form>
+  </main>
+</body>
+</html>

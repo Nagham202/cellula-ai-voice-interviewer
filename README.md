@@ -20,6 +20,7 @@ uvicorn app.main:app --reload
 ```
 
 Open http://localhost:8000/health. You should see `{"status":"ok","llm_provider":"fake"}`.
+The recruiter page is at http://localhost:8000/setup.
 
 ## Run with Docker
 

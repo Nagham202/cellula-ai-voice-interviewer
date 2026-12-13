@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview {{ record.id }}</title>
+  <link rel="stylesheet" href="/static/setup/style.css">
+</head>
+<body>
+  <main>
+    <h1>Interview created</h1>
+
+    <dl>
+      <dt>Candidate</dt><dd>{{ record.candidate_name }} ({{ record.candidate_email }})</dd>
+      <dt>Voice</dt><dd>{{ record.voice }}</dd>
+      <dt>Deadline</dt><dd>{{ record.deadline.strftime("%d %b %Y, %H:%M") }}</dd>
+      <dt>Status</dt><dd>{{ record.status }}</dd>
+      <dt>Interview link</dt><dd><code>{{ link }}</code></dd>
+    </dl>
+
+    <h2>Questions</h2>
+    <ol>
+      {% for q in record.questions %}
+        <li>
+          <p><strong>{{ q.skill }}:</strong> {{ q.text }}</p>
+          <ul class="key-points">
+            {% for point in q.key_points %}<li>{{ point }}</li>{% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <p><a href="/setup">Create another interview</a></p>
+  </main>
+</body>
+</html>
