@@ -16,6 +16,7 @@ from app.llm import LLMError, LLMUnavailableError
 from app.mailer import MailError
 from app.schemas import InterviewRecord
 from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
+from app.setup.editing import MAX_QUESTIONS, MIN_QUESTIONS, EditError, build_questions, check_can_edit
 from app.setup.invitation import InvitationError, check_can_invite, send_invitation
 
 log = logging.getLogger(__name__)
@@ -101,8 +102,39 @@ async def create_interview(
 
 
 @router.get("/setup/interviews/{interview_id}")
-def show_interview(request: Request, interview_id: str, sent: bool = False):
-    return _interview_page(request, _get_or_404(interview_id), sent=sent)
+def show_interview(request: Request, interview_id: str, sent: bool = False, saved: bool = False):
+    return _interview_page(request, _get_or_404(interview_id), sent=sent, saved=saved)
+
+
+@router.get("/setup/interviews/{interview_id}/edit")
+def edit_questions_form(request: Request, interview_id: str):
+    record = _get_or_404(interview_id)
+    try:
+        check_can_edit(record)
+    except EditError as e:
+        return _interview_page(request, record, error=str(e), status_code=409)
+    rows = [{"skill": q.skill, "text": q.text, "key_points": "\n".join(q.key_points)} for q in record.questions]
+    return _edit_page(request, record, rows)
+
+
+@router.post("/setup/interviews/{interview_id}/questions")
+async def save_questions(request: Request, interview_id: str):
+    record = _get_or_404(interview_id)
+    form = await request.form()
+    skills, texts, points = form.getlist("skill"), form.getlist("text"), form.getlist("key_points")
+    try:
+        check_can_edit(record)
+    except EditError as e:
+        return _interview_page(request, record, error=str(e), status_code=409)
+    try:
+        questions = build_questions(skills, texts, points)
+    except ValueError as e:
+        message = str(e) if isinstance(e, EditError) else "The form was incomplete. Please try again."
+        rows = [{"skill": s, "text": t, "key_points": p} for s, t, p in zip(skills, texts, points)]
+        return _edit_page(request, record, rows, error=message, status_code=400)
+    store.update_fields(record.id, {"questions": questions})
+    log.info("Questions edited for interview %s (%d questions)", record.id, len(questions))
+    return RedirectResponse(f"/setup/interviews/{record.id}?saved=true", status_code=303)
 
 
 @router.post("/setup/interviews/{interview_id}/invite")
@@ -129,7 +161,7 @@ def _get_or_404(interview_id: str) -> InterviewRecord:
     return record
 
 
-def _interview_page(request: Request, record: InterviewRecord, sent=False, error=None, status_code=200):
+def _interview_page(request: Request, record: InterviewRecord, sent=False, saved=False, error=None, status_code=200):
     try:
         check_can_invite(record)
         can_invite = True
@@ -137,8 +169,17 @@ def _interview_page(request: Request, record: InterviewRecord, sent=False, error
         can_invite = False
     return templates.TemplateResponse(
         request, "setup/interview_created.html",
-        {"record": record, "link": interview_link(record), "sent": sent,
-         "error": error, "can_invite": can_invite},
+        {"record": record, "link": interview_link(record), "sent": sent, "saved": saved,
+         "error": error, "can_invite": can_invite, "can_edit": record.status == "invited"},
+        status_code=status_code,
+    )
+
+
+def _edit_page(request: Request, record: InterviewRecord, rows: list[dict], error=None, status_code=200):
+    return templates.TemplateResponse(
+        request, "setup/edit_questions.html",
+        {"record": record, "rows": rows, "error": error,
+         "min_questions": MIN_QUESTIONS, "max_questions": MAX_QUESTIONS},
         status_code=status_code,
     )
 

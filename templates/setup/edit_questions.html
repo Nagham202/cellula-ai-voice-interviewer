@@ -1,0 +1,86 @@
+{% extends "setup/base.html" %}
+{% block title %}Edit questions{% endblock %}
+
+{% macro question_card(row, number) %}
+  <li class="card question edit-card" data-card>
+    <div class="q-head">
+      <span class="q-number" data-number>{{ number }}</span>
+      <input class="skill-input" name="skill" value="{{ row.skill }}" placeholder="Skill, e.g. SQL" aria-label="Skill">
+      <div class="move">
+        <button type="button" class="icon-button" data-up title="Move up" aria-label="Move up">↑</button>
+        <button type="button" class="icon-button" data-down title="Move down" aria-label="Move down">↓</button>
+        <button type="button" class="icon-button danger" data-remove title="Remove question" aria-label="Remove question">✕</button>
+      </div>
+    </div>
+    <label class="field">
+      <span>Question, as the interviewer will say it</span>
+      <textarea name="text" rows="2" maxlength="600" placeholder="How would you...">{{ row.text }}</textarea>
+    </label>
+    <label class="field">
+      <span>What a good answer covers: one point per line</span>
+      <textarea name="key_points" rows="4" placeholder="Explains...&#10;Mentions...&#10;Gives an example of...">{{ row.key_points }}</textarea>
+    </label>
+  </li>
+{% endmacro %}
+
+{% block content %}
+  <p class="eyebrow">Interview {{ record.id }} · {{ record.candidate_name }}</p>
+  <h1>Edit questions</h1>
+  <p class="lead">Change the wording, add or remove questions, or change their order.
+    Keep {{ min_questions }} to {{ max_questions }} questions. Each needs at least one key point,
+    because the answers are scored against them.</p>
+
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+  <form id="edit-questions" method="post" action="/setup/interviews/{{ record.id }}/questions"
+        data-min="{{ min_questions }}" data-max="{{ max_questions }}">
+    <ol class="questions" id="question-list">
+      {% for row in rows %}{{ question_card(row, loop.index) }}{% endfor %}
+    </ol>
+
+    <button type="button" class="add-question" id="add">+ Add a question</button>
+
+    <div class="actions">
+      <a class="back-link" href="/setup/interviews/{{ record.id }}">Cancel</a>
+      <button type="submit" class="primary">Save questions</button>
+    </div>
+  </form>
+
+  <template id="new-card">{{ question_card({"skill": "", "text": "", "key_points": ""}, "") }}</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById("edit-questions");
+  const list = document.getElementById("question-list");
+  const min = Number(form.dataset.min), max = Number(form.dataset.max);
+
+  function refresh() {
+    const cards = [...list.querySelectorAll("[data-card]")];
+    cards.forEach((card, i) => {
+      card.querySelector("[data-number]").textContent = i + 1;
+      card.querySelector("[data-up]").disabled = i === 0;
+      card.querySelector("[data-down]").disabled = i === cards.length - 1;
+      card.querySelector("[data-remove]").disabled = cards.length <= min;
+    });
+    document.getElementById("add").disabled = cards.length >= max;
+  }
+
+  list.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-card]");
+    if (!card) return;
+    if (event.target.matches("[data-remove]")) card.remove();
+    if (event.target.matches("[data-up]") && card.previousElementSibling) card.previousElementSibling.before(card);
+    if (event.target.matches("[data-down]") && card.nextElementSibling) card.nextElementSibling.after(card);
+    refresh();
+  });
+
+  document.getElementById("add").addEventListener("click", () => {
+    list.append(document.getElementById("new-card").content.cloneNode(true));
+    refresh();
+    list.lastElementChild.querySelector("[name=skill]").focus();
+  });
+
+  refresh();
+</script>
+{% endblock %}

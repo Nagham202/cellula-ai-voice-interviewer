@@ -183,3 +183,25 @@ details summary:hover { color: var(--text-2); }
   .actions .primary { width: 100%; }
   .grid { grid-template-columns: 1fr; }
 }
+
+/* Editing questions */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.section-head .section-title { margin-bottom: 0; }
+.as-button { display: inline-flex; align-items: center; text-decoration: none; }
+.edit-card { display: flex; flex-direction: column; gap: 14px; }
+.edit-card .q-head { margin-bottom: 0; }
+.skill-input { width: auto; flex: 0 1 260px; padding: 6px 12px; border-radius: 999px; color: var(--mint); background: var(--mint-soft); border-color: transparent; font-size: 13px; font-weight: 500; }
+.edit-card textarea { min-height: 0; }
+.move { margin-left: auto; display: flex; gap: 6px; }
+.icon-button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); }
+.icon-button:hover:not(:disabled) { border-color: var(--muted); color: var(--text); }
+.icon-button.danger:hover:not(:disabled) { border-color: rgba(255, 107, 107, 0.5); color: var(--danger); }
+.icon-button:disabled { opacity: 0.35; cursor: not-allowed; }
+.add-question {
+  height: 52px; border-radius: 16px; border: 1.5px dashed #343947; background: none;
+  color: var(--text-2); font-weight: 500;
+}
+.add-question:hover:not(:disabled) { border-color: var(--mint); color: var(--mint); }
+.add-question:disabled { opacity: 0.4; cursor: not-allowed; }
+.back-link { color: var(--muted); text-decoration: none; }
+.back-link:hover { color: var(--text); }

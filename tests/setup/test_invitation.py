@@ -105,7 +105,7 @@ def test_invitation_text_has_name_link_deadline_and_job():
     assert "http://example.com/interview/abc" in text
     assert "Friday 15 March 2030, 17:00" in text
     assert record.job_text.splitlines()[0].strip() in text
-    assert "5 questions" in text
+    assert "a few questions" in text  # no number, so editing the questions never makes it wrong
 
 
 # --- the recruiter page ---

@@ -6,6 +6,7 @@
   <h1>{{ record.candidate_name }}</h1>
   <p class="lead">Check the questions below. When they look right, send the invitation.</p>
 
+  {% if saved %}<div class="alert alert-ok" role="status">Questions saved.</div>{% endif %}
   {% if sent %}<div class="alert alert-ok" role="status">Invitation sent to {{ record.candidate_email }}.</div>{% endif %}
   {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
 
@@ -34,7 +35,10 @@
     </section>
   </div>
 
-  <h2 class="section-title">Questions <span class="count">{{ record.questions | length }}</span></h2>
+  <div class="section-head">
+    <h2 class="section-title">Questions <span class="count">{{ record.questions | length }}</span></h2>
+    {% if can_edit %}<a class="secondary as-button" href="/setup/interviews/{{ record.id }}/edit">Edit questions</a>{% endif %}
+  </div>
   <ol class="questions">
     {% for q in record.questions %}
       <li class="card question">

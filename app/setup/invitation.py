@@ -17,7 +17,7 @@ Open this link on a computer with a microphone and a camera:
 
 Please finish before {deadline}.
 
-An AI interviewer asks you {count} questions out loud, and you answer by speaking,
+An AI interviewer asks you a few questions out loud, and you answer by speaking,
 up to 2 minutes for each answer. Press "Done answering" when you've finished.
 Please find a quiet place before you start.
 
@@ -44,7 +44,6 @@ def invitation_text(record: InterviewRecord, link: str) -> str:
         job_title=_job_title(record.job_text),
         link=link,
         deadline=record.deadline.strftime("%A %d %B %Y, %H:%M"),
-        count=len(record.questions),
     )
 
 
