@@ -13,8 +13,10 @@ from app import store
 from app.config import settings
 from app.graph import GRAPHS
 from app.llm import LLMError, LLMUnavailableError
+from app.mailer import MailError
 from app.schemas import InterviewRecord
 from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
+from app.setup.invitation import InvitationError, check_can_invite, send_invitation
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["setup"])
@@ -99,13 +101,45 @@ async def create_interview(
 
 
 @router.get("/setup/interviews/{interview_id}")
-def show_interview(request: Request, interview_id: str):
+def show_interview(request: Request, interview_id: str, sent: bool = False):
+    return _interview_page(request, _get_or_404(interview_id), sent=sent)
+
+
+@router.post("/setup/interviews/{interview_id}/invite")
+def invite_candidate(request: Request, interview_id: str):
+    record = _get_or_404(interview_id)
+    try:
+        send_invitation(record, interview_link(record))
+    except InvitationError as e:
+        return _interview_page(request, record, error=str(e), status_code=409)
+    except MailError as e:
+        log.error("Invitation for %s not sent: %s", record.id, e)
+        return _interview_page(
+            request, record, status_code=503,
+            error="The email could not be sent. Check the mail settings and try again.",
+        )
+    log.info("Invitation sent for interview %s", record.id)
+    return RedirectResponse(f"/setup/interviews/{record.id}?sent=true", status_code=303)
+
+
+def _get_or_404(interview_id: str) -> InterviewRecord:
     record = store.get(interview_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Interview not found")
+    return record
+
+
+def _interview_page(request: Request, record: InterviewRecord, sent=False, error=None, status_code=200):
+    try:
+        check_can_invite(record)
+        can_invite = True
+    except InvitationError:
+        can_invite = False
     return templates.TemplateResponse(
         request, "setup/interview_created.html",
-        {"record": record, "link": interview_link(record)},
+        {"record": record, "link": interview_link(record), "sent": sent,
+         "error": error, "can_invite": can_invite},
+        status_code=status_code,
     )
 
 

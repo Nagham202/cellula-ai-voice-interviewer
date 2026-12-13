@@ -9,6 +9,8 @@ services:
       # Ollama running natively on the Mac (fast, uses the GPU).
       # With the ollama profile below, use http://ollama:11434 instead.
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+      # Mailpit from the mail profile below. For a real server, set SMTP_HOST_DOCKER to it.
+      SMTP_HOST: ${SMTP_HOST_DOCKER:-mailpit}
     volumes:
       - app-data:/app/data
       - media:/app/media
@@ -36,6 +38,21 @@ services:
       resources:
         limits:
           memory: 6g
+    restart: unless-stopped
+    networks: [interviewer]
+
+  # catches every email so nothing reaches a real inbox; read them at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    profiles: [mail]
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
     networks: [interviewer]
 

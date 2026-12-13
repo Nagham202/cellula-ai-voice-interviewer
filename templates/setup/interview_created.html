@@ -10,6 +10,9 @@
   <main>
     <h1>Interview created</h1>
 
+    {% if sent %}<p class="success">Invitation sent to {{ record.candidate_email }}.</p>{% endif %}
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
     <dl>
       <dt>Candidate</dt><dd>{{ record.candidate_name }} ({{ record.candidate_email }})</dd>
       <dt>Voice</dt><dd>{{ record.voice }}</dd>
@@ -29,6 +32,13 @@
         </li>
       {% endfor %}
     </ol>
+
+    {% if can_invite %}
+      <form method="post" action="/setup/interviews/{{ record.id }}/invite">
+        <p class="note">Check the questions above, then email the link to the candidate.</p>
+        <button type="submit">{{ "Send again" if sent else "Send invitation" }}</button>
+      </form>
+    {% endif %}
 
     <p><a href="/setup">Create another interview</a></p>
   </main>

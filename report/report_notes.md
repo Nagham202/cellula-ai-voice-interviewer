@@ -22,6 +22,10 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Real LLMs (Step 5): Groq and Ollama are called with plain `httpx` (already installed) instead of two different SDKs, so both share one error handling path. JSON mode is turned on for every `ask_llm_json` call (Groq `response_format`, Ollama `format: json`).
 - Groq model changed to `openai/gpt-oss-120b`: Groq shut down `llama-3.3-70b-versatile` (404). Tested `gpt-oss-120b` and `qwen3.8-27b`, both 0.3 s for a short JSON reply; chose the bigger one for question quality.
 - LLM errors split in two: can't reach / wrong key / unknown model / rate limit / server error become `LLMUnavailableError` (503, "try again"); any other refused request becomes `LLMError` (502). Ollama gets `num_ctx` 8192 because its default context is too short for a job description plus a CV.
+- Invitation (Step 6): sent with a "Send invitation" button after the recruiter has checked the questions, not automatically, so bad questions never reach a candidate. Refused once the interview has started or the deadline has passed. No new record field: the status already says whether the candidate started.
+- `send_email()` lives in `app/mailer.py` (shared), so Review can reuse it for the feedback email. TLS and login only when `SMTP_USER` is set: Mailpit needs neither, Gmail on 587 needs both.
+- Mailpit (pinned `axllent/mailpit:v1.35.1`) as the test mail server, behind a Compose profile `mail`: it shows emails in a browser inbox at localhost:8025 and never delivers them. Inside Docker the app reaches it as `mailpit` (`SMTP_HOST_DOCKER` overrides this for a real server).
+- The expired/used link rules were already in Person 2's routes (409 on start), so Setup only tests them against links it creates instead of writing them twice. Reopening a page mid-interview continues it instead of refusing, which is kinder after a browser crash.
 
 ## Results
 
@@ -39,6 +43,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Question agent: 12 tests with fake replies (prompt contains job and CV, long documents cut, renumbering, trimming, 4 kinds of bad reply rejected, retry includes the problem, two bad replies raise `LLMError`). 68 tests in total.
 - PR #7 (recruiter page + Question agent, with Person 2's work merged in): CI green, merged into `main`. 89 tests pass (68 Setup, 21 Interview).
 - Step 5: 105 tests pass (16 new, all offline with a fake `httpx.post`). Real run of the Question agent on the sample job and CV: Groq 5 valid questions in 1.9 s, based on the CV's projects; Ollama `llama3.1:8b` 5 valid questions in 15.9 s, more generic. Groq is the default for the demo, Ollama the offline backup.
+- Step 6: 166 tests pass (16 new; SMTP replaced with a fake). End to end with real Mailpit: interview created, invitation arrived with the right name, job title, deadline and link, and the link opens the candidate page (200). Also sent from inside the Docker container to Mailpit.
 
 ## Problems
 
@@ -48,3 +53,4 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - `with sqlite3.connect(...) as conn` does not close the connection (it only commits or rolls back). Used `contextlib.closing()` instead.
 - Groq answered 404 "model does not exist" for `llama-3.3-70b-versatile`: the model was shut down. Listed the available models with the API and switched. Lesson: model names change, so the model is a setting, not code.
 - Groq's JSON mode can answer 400 `json_validate_failed` instead of a reply when the model writes broken JSON. Treated like any broken JSON: `ask_llm_json` asks again.
+- The first real invitation took 35 seconds to send. `smtplib` looks up the computer's full network name (`socket.getfqdn()`) for its greeting, and on this Mac that lookup took 35 s. Passing `local_hostname=socket.gethostname()` brought it to 0.01 s.
