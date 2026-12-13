@@ -1,46 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interview {{ record.id }}</title>
-  <link rel="stylesheet" href="/static/setup/style.css">
-</head>
-<body>
-  <main>
-    <h1>Interview created</h1>
+{% extends "setup/base.html" %}
+{% block title %}Interview {{ record.id }}{% endblock %}
 
-    {% if sent %}<p class="success">Invitation sent to {{ record.candidate_email }}.</p>{% endif %}
-    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% block content %}
+  <p class="eyebrow">Interview {{ record.id }}</p>
+  <h1>{{ record.candidate_name }}</h1>
+  <p class="lead">Check the questions below. When they look right, send the invitation.</p>
 
-    <dl>
-      <dt>Candidate</dt><dd>{{ record.candidate_name }} ({{ record.candidate_email }})</dd>
-      <dt>Voice</dt><dd>{{ record.voice }}</dd>
-      <dt>Deadline</dt><dd>{{ record.deadline.strftime("%d %b %Y, %H:%M") }}</dd>
-      <dt>Status</dt><dd>{{ record.status }}</dd>
-      <dt>Interview link</dt><dd><code>{{ link }}</code></dd>
-    </dl>
+  {% if saved %}<div class="alert alert-ok" role="status">Questions saved.</div>{% endif %}
+  {% if sent %}<div class="alert alert-ok" role="status">Invitation sent to {{ record.candidate_email }}.</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
 
-    <h2>Questions</h2>
-    <ol>
-      {% for q in record.questions %}
-        <li>
-          <p><strong>{{ q.skill }}:</strong> {{ q.text }}</p>
+  <div class="overview">
+    <section class="card summary">
+      <dl>
+        <div><dt>Email</dt><dd>{{ record.candidate_email }}</dd></div>
+        <div><dt>Voice</dt><dd>{{ record.voice | capitalize }}</dd></div>
+        <div><dt>Deadline</dt><dd>{{ record.deadline.strftime("%a %d %b %Y, %H:%M") }}</dd></div>
+        <div><dt>Status</dt><dd><span class="pill pill-{{ record.status }}">{{ record.status | replace("_", " ") }}</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="card invite">
+      <h2>Interview link</h2>
+      <div class="link-row">
+        <code id="link">{{ link }}</code>
+        <button type="button" class="secondary" id="copy">Copy</button>
+      </div>
+      {% if can_invite %}
+        <form method="post" action="/setup/interviews/{{ record.id }}/invite">
+          <button type="submit" class="primary wide">{{ "Send again" if sent else "Send invitation" }}</button>
+        </form>
+        <p class="hint">The email has the link, the job title and the deadline.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="section-head">
+    <h2 class="section-title">Questions <span class="count">{{ record.questions | length }}</span></h2>
+    {% if can_edit %}<a class="secondary as-button" href="/setup/interviews/{{ record.id }}/edit">Edit questions</a>{% endif %}
+  </div>
+  <ol class="questions">
+    {% for q in record.questions %}
+      <li class="card question">
+        <div class="q-head">
+          <span class="q-number">{{ q.id }}</span>
+          <span class="tag">{{ q.skill }}</span>
+        </div>
+        <p class="q-text">{{ q.text }}</p>
+        <details>
+          <summary>What a good answer covers</summary>
           <ul class="key-points">
             {% for point in q.key_points %}<li>{{ point }}</li>{% endfor %}
           </ul>
-        </li>
-      {% endfor %}
-    </ol>
+        </details>
+      </li>
+    {% endfor %}
+  </ol>
 
-    {% if can_invite %}
-      <form method="post" action="/setup/interviews/{{ record.id }}/invite">
-        <p class="note">Check the questions above, then email the link to the candidate.</p>
-        <button type="submit">{{ "Send again" if sent else "Send invitation" }}</button>
-      </form>
-    {% endif %}
+  <p class="back"><a href="/setup">← Create another interview</a></p>
+{% endblock %}
 
-    <p><a href="/setup">Create another interview</a></p>
-  </main>
-</body>
-</html>
+{% block scripts %}
+<script>
+  document.getElementById("copy").addEventListener("click", async (event) => {
+    await navigator.clipboard.writeText(document.getElementById("link").textContent);
+    event.target.textContent = "Copied";
+    setTimeout(() => (event.target.textContent = "Copy"), 1500);
+  });
+</script>
+{% endblock %}

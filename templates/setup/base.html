@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · AI Interviewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/setup/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <a class="brand" href="/setup">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <circle cx="13" cy="13" r="4" fill="currentColor"></circle>
+        </svg>
+        <span>AI Interviewer</span>
+      </a>
+      <span class="role">Recruiter</span>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="foot">Use made-up job descriptions and CVs only, never a real person's data.</footer>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
