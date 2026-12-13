@@ -6,6 +6,7 @@
   <title>Your interview</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/static/interview/style.css">
+  <link rel="stylesheet" href="/static/interview/auto_stop.css">
 </head>
 <body>
   <div class="page">
@@ -48,14 +49,14 @@
         <h1>Welcome to your interview</h1>
         <p class="sub">It takes about 15 minutes.</p>
         <ol class="rules">
-          <li><b>Listen, there is no text.</b> The interviewer asks every question out loud. Questions are not shown on screen, like a real interview.</li>
-          <li><b>5 seconds, then you answer.</b> After each question you get 5 seconds. Then recording starts by itself.</li>
-          <li><b>Press Done when you finish.</b> Speak for up to 2 minutes. Press Done answering when you finish.</li>
-          <li><b>Ask if you need to.</b> Say “Can you repeat that?” or “What do you mean?” at any time. It never counts against you.</li>
-          <li><b>Expect a follow-up.</b> The interviewer may ask one short extra question about something you said.</li>
-          <li><b>Stay until the end.</b> The interview ends after the closing words, or when you press End interview. Keep this page open.</li>
+          <li><b>Listen to each question.</b> The interviewer asks every question out loud. Questions are not shown on screen.</li>
+          <li><b>Answer after 5 seconds.</b> A short countdown shows, then recording starts by itself.</li>
+          <li><b>Finish your answer your way.</b> Press “Done answering”, or just stop talking: a short countdown over your camera then ends your answer. Any word cancels it.</li>
+          <li><b>Ask when you need to.</b> “Can you repeat that?” or “What do you mean?” never counts against you.</li>
+          <li><b>Expect a follow-up.</b> The interviewer may ask one short extra question about your answer.</li>
+          <li><b>Stay until the end.</b> Keep this page open until the closing words, or press End interview.</li>
         </ol>
-        <p class="note">Your accent and grammar are not scored. Your video and voice are shared only with the hiring team for this job.</p>
+        <p class="note">Take your time and speak naturally, like in a normal conversation. Your video and voice are shared only with the hiring team for this job.</p>
         <label class="consent">
           <input type="checkbox" id="consent">
           I agree that my video and voice will be recorded for this job application.
@@ -92,6 +93,11 @@
             <span id="countdown-number">5</span>
             <p>Recording starts</p>
           </div>
+          <div class="auto-stop" aria-live="polite">
+            <span id="auto-stop-number">3</span>
+            <p>Ending your answer</p>
+            <small>Keep talking to go on</small>
+          </div>
           <div class="name"><b>You</b></div>
           <div class="mini-meter"><div id="room-level" class="level"></div></div>
         </div>
@@ -126,7 +132,7 @@
         </div>
       </div>
 
-      <p class="room-note">Your accent and grammar are not scored. Need the question again? Just ask the interviewer.</p>
+      <p class="room-note">Take your time and speak naturally. Need the question again? Just ask the interviewer.</p>
     </main>
 
     <!-- Screen 3: the end -->
@@ -158,8 +164,8 @@
     <ul>
       <li>Listen to each question. It is not shown on screen.</li>
       <li>Recording starts 5 seconds after the question.</li>
-      <li>Press Done answering when you finish, up to 2 minutes.</li>
-      <li>Say “Can you repeat that?” or “What do you mean?” if you need it. It does not count as an answer.</li>
+      <li>When you finish, press Done answering, or just stop talking. A countdown appears, and any word cancels it.</li>
+      <li>Say “Can you repeat that?” or “What do you mean?” at any time. It does not count as an answer.</li>
     </ul>
     <div class="dialog-buttons">
       <button id="close-help" class="primary" type="button">Got it</button>
@@ -167,5 +173,6 @@
   </dialog>
 
   <script src="/static/interview/interview.js"></script>
+  <script src="/static/interview/auto_stop.js"></script>
 </body>
 </html>
