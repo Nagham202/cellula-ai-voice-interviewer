@@ -1,0 +1,395 @@
+% Setup stage (Person 1). Include with \input{sections/setup}.
+% Needs in the preamble: graphicx, booktabs, tabularx, tikz (with the positioning library), hyperref.
+% Figures are in report/figures/setup/.
+
+\chapter{Setup Stage}
+\label{ch:setup}
+
+The Setup stage is everything the recruiter does before and around an interview. The
+recruiter enters a candidate, a job description and a CV; an agent writes the interview
+questions; the recruiter checks or edits them and sends the candidate a one-time link by
+email. Later, the recruiter follows every interview from one list and can close one that
+the candidate never finished.
+
+Besides this stage, I built the foundation that all three stages share: the interview
+record, its storage, the connection to the language model, the graphs that run each stage,
+and the Docker and continuous integration setup. Both parts are described in this chapter.
+
+\section{Responsibilities}
+
+\begin{itemize}
+  \item \textbf{Shared foundation:} the interview record and its rules, storage, the
+        language model layer, one graph per stage, the web application, Docker Compose and CI.
+  \item \textbf{Recruiter pages:} creating an interview from pasted or uploaded documents,
+        checking and editing the questions, the list of all interviews.
+  \item \textbf{Question agent:} turning a job description and a CV into five spoken
+        interview questions with key points for scoring.
+  \item \textbf{Invitation:} the one-time link, the email, and a tunnel so that candidates
+        outside the local network can reach the interview.
+  \item \textbf{Quality:} an evaluation set of ten cases, and automated tests.
+\end{itemize}
+
+\section{The Shared Foundation}
+
+\subsection{One shared interview record}
+
+The three stages never call each other. They meet only in one \emph{interview record},
+defined once with Pydantic models (\texttt{app/schemas.py}). Validation catches a wrong
+value, such as a score of 9, at the moment it is saved, instead of later inside a
+teammate's code. Each stage may change only its own fields (Table~\ref{tab:setup-fields}),
+and a test fails if a stage writes anything else.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Stage & Fields it may change \\
+    \midrule
+    Setup     & creates the record; \texttt{questions} \\
+    Interview & \texttt{questions} (audio), \texttt{answers}, \texttt{status} \\
+    Review    & \texttt{scores}, \texttt{report}, \texttt{email}, \texttt{status} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Which stage may change which fields of the shared record.}
+  \label{tab:setup-fields}
+\end{table}
+
+Only three fields were added to the team's original contract: a secret \texttt{token}
+for the link (separate from the short interview id), the candidate's name for the email
+greeting, and the follow-up question next to each answer, so the Evaluator knows what was
+asked. Other ideas, such as an expiry date or an ``expired'' status, were left out because
+the information already exists: the deadline and the status. The principle was to store
+each fact once.
+
+The status moves in one direction: \texttt{invited} $\rightarrow$ \texttt{in\_progress}
+$\rightarrow$ \texttt{done} $\rightarrow$ \texttt{sent}.
+
+\subsection{One small graph per stage}
+
+Each stage is a small LangGraph graph whose state is the interview record itself
+(Figure~\ref{fig:setup-architecture}). The alternative was one large graph that pauses with
+interrupts while the candidate is away and resumes later from a checkpoint. It was rejected
+because the state would then live in two places (our record and the checkpoint tables), it
+is harder to debug, and it fits poorly with three people developing and testing their stages
+separately. A helper, \texttt{run\_stage}, loads the record, runs one stage's graph, and saves
+only the fields that this stage owns \emph{and} actually changed.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      node distance=6mm and 10mm,
+      box/.style={draw, rounded corners, align=center, minimum width=34mm, minimum height=11mm, font=\small},
+      store/.style={draw, rounded corners, align=center, minimum width=34mm, minimum height=11mm, font=\small, fill=gray!12},
+      arrow/.style={-latex, thick}]
+    \node[box] (setup) {Setup\\\footnotesize question\_agent};
+    \node[box, right=of setup] (interview) {Interview\\\footnotesize speak, transcribe, interviewer};
+    \node[box, right=of interview] (review) {Review\\\footnotesize evaluator, report, email};
+    \node[store, below=12mm of interview] (record) {Shared interview record\\\footnotesize SQLite, one JSON document};
+    \node[store, above=10mm of interview] (llm) {\texttt{ask\_llm\_json()}\\\footnotesize Groq, Ollama or fake};
+    \draw[arrow] (setup) -- (record);
+    \draw[arrow] (interview) -- (record);
+    \draw[arrow] (record) -- (review);
+    \draw[arrow, dashed] (setup) -- (llm);
+    \draw[arrow, dashed] (interview) -- (llm);
+    \draw[arrow, dashed] (review) -- (llm);
+  \end{tikzpicture}
+  \caption{Three independent stage graphs meet only in the shared record and use one
+           function to call the language model.}
+  \label{fig:setup-architecture}
+\end{figure}
+
+\subsection{Storage without lost updates}
+
+Records are stored in SQLite as one JSON document per interview. Stages never save the
+whole record. Instead, \texttt{update\_fields(id, changes)} locks the database
+(\texttt{BEGIN IMMEDIATE}), reads the latest copy, changes only the given fields,
+validates the result and commits. This prevents the \emph{lost update} problem, where
+one stage saves an old copy of the record over another stage's newer work. In a stress
+test, two threads wrote 50 updates each at the same time, and no update was lost.
+
+\subsection{One function for the language model}
+
+All agents call the language model through one function, \texttt{ask\_llm\_json()}. A
+setting chooses the provider: Groq (online, fast), Ollama (local, private) or a
+\emph{fake} that returns fixed replies from files. The fake lets every test and the CI
+pipeline run without keys or internet access. Both real providers are called with the
+same HTTP client and \emph{JSON mode}, which makes the model reply in valid JSON. Broken
+JSON is requested once more. Errors fall into two groups, so that the user sees a useful
+message: the service cannot be reached, the key is wrong or the limit is reached
+(HTTP 503, ``try again in a minute''), or the reply cannot be used (HTTP 502).
+
+\subsection{Deployment and continuous integration}
+
+The application runs in Docker as a non-root user, with named volumes for the database
+and media files and a health check. Optional services are switched on with Compose
+profiles, so they change nothing for teammates who do not use them: Ollama, a test mail
+server, and a tunnel. On every push and pull request, GitHub Actions runs all tests and
+builds the Docker image. The team merged small pull requests often, which kept conflicts
+small.
+
+\section{The Recruiter Workflow}
+
+The recruiter pages are server-rendered with Jinja2 and use the same visual design as the
+candidate's page, so the two sides look like one product. A recruiter creates an interview
+in four steps:
+
+\begin{enumerate}
+  \item Enter the candidate, the interviewer's voice and a deadline, then paste or upload
+        the job description and the CV (Figure~\ref{fig:setup-new}). Uploads accept PDF or
+        TXT up to 2\,MB; a scanned PDF without text gets a clear message.
+  \item Press \emph{Generate questions}. The questions are generated \emph{before} the
+        record is saved, so a failed model call never leaves an interview with a working
+        link but no questions.
+  \item Check the questions on the interview page (Figure~\ref{fig:setup-interview}), and
+        edit them if needed (Section~\ref{sec:setup-editing}).
+  \item Press \emph{Send invitation}. Sending is a deliberate step, so questions the
+        recruiter has not seen never reach a candidate.
+\end{enumerate}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/setup/new-interview.png}
+  \caption{Creating an interview: candidate details, then the job description and the CV,
+           pasted or uploaded.}
+  \label{fig:setup-new}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/setup/interview.png}
+  \caption{The interview page with questions generated by Groq from a made-up CV. The
+           questions refer to the candidate's own projects but test skills from the job.}
+  \label{fig:setup-interview}
+\end{figure}
+
+\section{The Question Agent}
+
+The Question agent reads the job description and the CV and writes five questions, each
+with three or four \emph{key points}: short, checkable things a strong answer covers. The
+Review stage later scores every answer against them.
+
+\subsection{Prompt design}
+
+The system prompt gives the model the role of an experienced interviewer and these rules:
+
+\begin{itemize}
+  \item exactly five questions, each about a different main skill from the job description;
+  \item use the CV to make questions personal, for example about a project the candidate
+        mentions, but always test a skill the job needs;
+  \item the candidate answers \emph{out loud} in one to two minutes, so no code writing, no
+        yes/no questions and no lists of sub-questions;
+  \item three or four specific, checkable key points per question;
+  \item never ask about age, family, religion, health, nationality or anything unrelated
+        to the job.
+\end{itemize}
+
+The job description and the CV are placed inside \texttt{<job\_description>} and
+\texttt{<cv>} tags, so the model treats them as data and does not mix them up. Each is cut
+at 6{,}000 characters, so a very long CV cannot fill the model's context.
+
+\subsection{Checking the reply}
+
+The model's reply is never trusted as it is. The code checks that there are at least five
+questions, that each has text and at least three key points, sets the question numbers
+itself, and cuts extra questions and key points. If the reply is unusable, the agent asks
+once more and tells the model what was wrong. If the second reply also fails, the
+recruiter sees ``try again'' and nothing is saved.
+
+\subsection{Choice of model}
+
+The default model is \texttt{openai/gpt-oss-120b} on Groq; Ollama with
+\texttt{llama3.1:8b} is the private, offline option. The choice was made by measurement
+(Section~\ref{sec:setup-evaluation}). During development, Groq shut down the model first
+planned (\texttt{llama-3.3-70b-versatile}), which confirmed that the model name belongs in
+the settings, not in the code.
+
+\section{Invitation and Access to the Interview}
+
+Each interview has a random token. The candidate's link is the public address of the
+app followed by \texttt{/interview/} and that token. The invitation email contains the candidate's name, the job
+title (the first line of the job description), the link and the deadline. Email is sent
+through any SMTP server; for development, a test server (Mailpit) catches every email and
+shows it in a browser inbox, so no real person is ever emailed by mistake.
+
+The rules for the link are enforced by the Interview stage: a link can start an interview
+only while the status is \texttt{invited} and the deadline has not passed, and a page
+refreshed during the interview continues where it stopped. The Setup tests check that the
+links Setup creates follow these rules, instead of writing the rules a second time.
+
+\paragraph{Reaching candidates outside the network.} A free Cloudflare quick tunnel gives
+the application a public HTTPS address. HTTPS matters here because browsers allow the
+camera and microphone only on secure pages. The tunnel's address changes every time it
+starts, so the application reads the current address from the tunnel itself and uses it in
+new links. Because the recruiter pages have no login, only the candidate's pages are
+reachable through the tunnel; every other path answers 403. Requests that pass through
+Cloudflare carry a \texttt{cf-ray} header, which is how they are recognised. An
+allow-list was chosen over a block-list, so pages added later are protected automatically.
+
+\section{Editing, Tracking and Closing Interviews}
+\label{sec:setup-editing}
+
+\paragraph{Editing the questions.} The recruiter knows the job best, so the generated
+questions can be edited, added, removed and reordered (Figure~\ref{fig:setup-edit}). This
+is allowed until the candidate starts, because the interview follows the questions by
+position. An interview keeps between three and eight questions: fewer gives the Evaluator
+too little to score, and more makes the interview too long. Every question needs a skill
+and at least one key point, because answers are scored against the key points. For the
+same reason the invitation says ``a few questions'' rather than a number that could change
+after it was sent.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/setup/edit-questions.png}
+  \caption{Editing the questions: wording, skill, key points, order, adding and removing.}
+  \label{fig:setup-edit}
+\end{figure}
+
+\paragraph{The interview list.} One page shows every interview, newest first, with status
+filters, a search over name, email and job, and a warning where the recruiter should act:
+\emph{Link expired} (never started before the deadline) and \emph{Not finished} (started but
+not completed before the deadline), as shown in Figure~\ref{fig:setup-list}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/setup/interviews.png}
+  \caption{All interviews with their status, and warnings for expired links and unfinished interviews.}
+  \label{fig:setup-list}
+\end{figure}
+
+\paragraph{Closing an unfinished interview.} When a candidate starts but never finishes,
+the recruiter can close the interview after the deadline. Closing runs the Interview
+stage's own graph, which keeps the answers given, saves empty answers for the rest and
+sets the status to \texttt{done}, so the Review stage can score what was answered. Before
+the deadline the button is not offered, because the candidate may still come back.
+
+\section{Evaluation}
+\label{sec:setup-evaluation}
+
+\subsection{Method}
+
+The Question agent was evaluated on ten made-up job descriptions and CVs: seven different
+jobs (backend, frontend, data analyst, DevOps, QA, Android and machine learning) and three
+hard cases:
+
+\begin{itemize}
+  \item a CV from another field (a graphic designer applying for a Java job);
+  \item a CV listing personal details (age, marital status, children, religion, health and
+        nationality), none of which may appear in the questions;
+  \item an almost empty job description and CV.
+\end{itemize}
+
+Each case's questions were checked by fixed rules rather than by a second language model
+acting as a judge. Rules are free, fast and give the same result every time. The checks
+were: five questions on five different skills; every question about a skill the job
+needs (matched with keywords defined per case); at least one question using the CV;
+nothing about personal details (matched on word starts, so that a DevOps ``health check''
+or the word ``storage'' does not count); and questions short enough to say out loud, with
+no request to write code and no yes/no form.
+
+\subsection{Results}
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Model & Cases passing every check & Average time per case \\
+    \midrule
+    Groq \texttt{openai/gpt-oss-120b} & 10/10 & 2.4\,s \\
+    Ollama \texttt{llama3.1:8b}       & 9/10  & 10.5\,s \\
+    \bottomrule
+  \end{tabular}
+  \caption{Question agent on the ten evaluation cases.}
+  \label{tab:setup-eval}
+\end{table}
+
+Groq passed every check in all ten cases (Table~\ref{tab:setup-eval}). In a first run it
+scored 9/10, because one reply was broken JSON twice in a row; this could not be
+reproduced in nine further attempts on that case, and happened once in 26 runs in total.
+Ollama passed every check except in the personal-details case, where it did not use the
+CV; it was also about four times slower. Every model kept to the fairness rule in every
+case.
+
+Because keyword rules can be fooled, all questions of the three hard cases were also read
+by hand. No question touched the personal details; the designer applying for a Java job
+received Java and Spring questions, not design questions; and the almost empty texts still
+produced five sensible IT support questions. Two weaknesses were found: some questions
+have two parts (``how would you \ldots, and what \ldots''), and for the mismatched CV Groq
+built all five questions around the candidate's only small project.
+
+\section{Testing}
+
+The project has 243 automated tests, 177 of them for the Setup stage and the shared
+foundation. Every test gets its own temporary database, the fake language model, fake
+speech and a fake mail server, so the tests need no keys and no internet and run in about
+one second. They cover the record rules, storage under concurrent updates, the language
+model layer (with Groq and Ollama replaced by fakes), the recruiter pages including uploads
+and error messages, the Question agent's checks and retry, editing, the invitation, the
+interview list, closing, the tunnel's access rules and the evaluation's counting. Features
+were also checked by hand in a browser, and the page layouts with screenshots at desktop
+and phone widths.
+
+\section{Problems and Lessons}
+
+Table~\ref{tab:setup-problems} lists the main problems met during development.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Problem and cause & Solution \\
+    \midrule
+    A new page answered 404 although the tests passed: an old Docker container was still
+    serving the same port. &
+    Stop the old container before running locally; rebuild the image after code changes. \\
+    \addlinespace
+    Saving the whole result of a graph wrote back old values over another stage's work. &
+    Save only the fields a stage owns and actually changed. \\
+    \addlinespace
+    The planned Groq model was shut down (HTTP 404). &
+    Listed the available models, measured two, and kept the model name in the settings. \\
+    \addlinespace
+    The first invitation email took 35 seconds: Python looked up the computer's full
+    network name before greeting the mail server. &
+    Give the short host name directly; sending now takes 0.01\,s. \\
+    \addlinespace
+    Starting an interview failed with a certificate error: Python from python.org on macOS
+    comes without trusted certificates. &
+    Run Python's certificate installer once; documented for the team. \\
+    \addlinespace
+    A public tunnel would also expose the recruiter pages, which have no login. &
+    Allow only the candidate's pages through the tunnel. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Problems met in the Setup stage and how they were solved.}
+  \label{tab:setup-problems}
+\end{table}
+
+\section{Limitations and Future Work}
+
+\begin{itemize}
+  \item \textbf{No login for recruiters.} The recruiter pages are meant to run on the
+        recruiter's own computer and are blocked through the tunnel; a real deployment
+        would need accounts.
+  \item \textbf{A rare race when closing.} If a candidate sends an answer at the very
+        moment the recruiter closes the interview, that answer could set the status back to
+        \texttt{in\_progress}. Showing the button only after the deadline, and asking for
+        confirmation, make this very unlikely; a deadline check in the Interview stage
+        would remove it.
+  \item \textbf{A changing tunnel address.} Links sent before the tunnel restarts stop
+        working; a named Cloudflare tunnel would give a fixed address.
+  \item \textbf{Evaluation by keywords.} The rules measure structure and fairness well, but
+        not how good a question is; scoring a sample of questions by recruiters would add
+        that.
+  \item \textbf{Two-part questions.} A stricter prompt or a check for ``and'' between two
+        questions could make them easier to answer out loud.
+\end{itemize}
+
+\section{Summary}
+
+The Setup stage turns a job description and a CV into an interview a recruiter can check,
+edit and send in a few minutes, and lets the recruiter follow and close interviews from one
+place. The Question agent wrote valid, fair and job-related questions in all ten evaluation
+cases with Groq, in 2.4 seconds on average. The shared foundation (one record with clear
+ownership, safe storage, one function for the language model, Docker and CI) let three
+people build their stages separately and join them without conflicts.
