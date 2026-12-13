@@ -10,10 +10,11 @@ from pydantic import ValidationError
 from pydantic_core import to_jsonable_python
 
 from app import store
-from app.graph import GRAPHS
+from app.graph import GRAPHS, run_stage
 from app.llm import LLMError, LLMUnavailableError
 from app.mailer import MailError
 from app.schemas import InterviewRecord
+from app.setup.closing import CloseError, answered_count, check_can_close
 from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
 from app.setup.editing import MAX_QUESTIONS, MIN_QUESTIONS, EditError, build_questions, check_can_edit
 from app.setup.invitation import InvitationError, check_can_invite, send_invitation
@@ -113,8 +114,27 @@ def list_interviews(request: Request, status: str = "", q: str = ""):
 
 
 @router.get("/setup/interviews/{interview_id}")
-def show_interview(request: Request, interview_id: str, sent: bool = False, saved: bool = False):
-    return _interview_page(request, _get_or_404(interview_id), sent=sent, saved=saved)
+def show_interview(request: Request, interview_id: str, sent: bool = False, saved: bool = False,
+                   closed: bool = False):
+    return _interview_page(request, _get_or_404(interview_id), sent=sent, saved=saved, closed=closed)
+
+
+@router.post("/setup/interviews/{interview_id}/close")
+def close_interview(request: Request, interview_id: str):
+    record = _get_or_404(interview_id)
+    try:
+        check_can_close(record)
+    except CloseError as e:
+        return _interview_page(request, record, error=str(e), status_code=409)
+    try:
+        # the Interview stage's own graph: empty answers for the rest, status done
+        run_stage("interview", record.id)
+    except Exception:
+        log.exception("Closing interview %s failed", record.id)
+        return _interview_page(request, record, status_code=502,
+                               error="The interview could not be closed. Please try again.")
+    log.info("Interview %s closed by the recruiter", record.id)
+    return RedirectResponse(f"/setup/interviews/{record.id}?closed=true", status_code=303)
 
 
 @router.get("/setup/interviews/{interview_id}/edit")
@@ -172,16 +192,23 @@ def _get_or_404(interview_id: str) -> InterviewRecord:
     return record
 
 
-def _interview_page(request: Request, record: InterviewRecord, sent=False, saved=False, error=None, status_code=200):
+def _interview_page(request: Request, record: InterviewRecord, sent=False, saved=False, closed=False,
+                    error=None, status_code=200):
     try:
         check_can_invite(record)
         can_invite = True
     except InvitationError:
         can_invite = False
+    try:
+        check_can_close(record)
+        can_close = True
+    except CloseError:
+        can_close = False
     return templates.TemplateResponse(
         request, "setup/interview_created.html",
         {"record": record, "link": interview_link(record), "sent": sent, "saved": saved,
-         "error": error, "can_invite": can_invite, "can_edit": record.status == "invited"},
+         "error": error, "can_invite": can_invite, "can_edit": record.status == "invited",
+         "closed": closed, "can_close": can_close, "answered": answered_count(record)},
         status_code=status_code,
     )
 

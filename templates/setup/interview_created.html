@@ -4,11 +4,30 @@
 {% block content %}
   <p class="eyebrow">Interview {{ record.id }}</p>
   <h1>{{ record.candidate_name }}</h1>
-  <p class="lead">Check the questions below. When they look right, send the invitation.</p>
+  <p class="lead">
+    {% if record.status == "invited" %}Check the questions below. When they look right, send the invitation.
+    {% elif record.status == "in_progress" %}The candidate has started the interview. The questions can't be changed now.
+    {% else %}The interview is finished. The answers go to review.{% endif %}
+  </p>
 
+  {% if closed %}<div class="alert alert-ok" role="status">Interview closed. Questions without an answer were saved as empty, so the rest can be reviewed.</div>{% endif %}
   {% if saved %}<div class="alert alert-ok" role="status">Questions saved.</div>{% endif %}
   {% if sent %}<div class="alert alert-ok" role="status">Invitation sent to {{ record.candidate_email }}.</div>{% endif %}
   {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if can_close %}
+    <section class="card close-card">
+      <div>
+        <h2>Not finished before the deadline</h2>
+        <p class="hint">The candidate answered {{ answered }} of {{ record.questions | length }} questions.
+          Close the interview to review what they answered. They won't be able to continue.</p>
+      </div>
+      <form method="post" action="/setup/interviews/{{ record.id }}/close"
+            onsubmit="return confirm('Close this interview? The candidate will not be able to continue.')">
+        <button type="submit" class="secondary">Close interview</button>
+      </form>
+    </section>
+  {% endif %}
 
   <div class="overview">
     <section class="card summary">

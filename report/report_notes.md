@@ -36,6 +36,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - The quick tunnel's address is random and changes on every start, so the app reads it from cloudflared's metrics page (`/quicktunnel`) instead of copying it into `.env`, and asks again every 30 seconds so a restarted tunnel never leaves old links.
 - Security: the recruiter pages have no login and interview ids are only 6 characters, so through the tunnel only an allow-list works (`/interview/`, `/static/`, `/media/`, `/health`); everything else answers 403. Requests through Cloudflare carry a `cf-ray` header, local ones don't. An allow-list (not a block-list) so new recruiter pages from Review are protected without changes.
 - Interview list for the recruiter (`/setup/interviews`, `app/setup/listing.py`): newest first, status filters with counts, search over name, email and job title (every word must match), and a warning where the recruiter should act: "Link expired" (invited, deadline passed) and "Not finished" (started, deadline passed). Header navigation (Interviews / New interview) on every recruiter page. No new record field: creation order comes from SQLite's rowid, the job title from the first line of the job description.
+- Close interview button (`app/setup/closing.py`, `POST /setup/interviews/<id>/close`): runs the Interview stage's own graph (`run_stage("interview", id)`, as Person 2 suggested), which saves empty answers for unanswered questions and sets `done`, so Review can score what was answered. Only for `in_progress` interviews whose deadline has passed: before it the candidate may still come back and continue. A confirm dialog first. Known edge: Person 2's turn request doesn't check the deadline, so a candidate answering at the very moment of closing could write `in_progress` back; the deadline rule and the confirmation make that very unlikely.
 
 ## Results
 
@@ -60,6 +61,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Question editing: 193 tests pass (19 new: cleaning, limits, clear messages, add/remove/reorder, nothing else in the record changes, typed text kept on an error, locked after the start). The buttons were also clicked in headless Chrome through a temporary test page: move up, add stops at 8, remove stops at 3, numbers update.
 - Tunnel, tested for real in both modes (app in Docker, and uvicorn on the Mac): from outside, `/health`, `/interview/<token>` and the static files answered 200, `/setup` and `/docs` 403; the candidate's start request worked through the tunnel (200 in 4.7 s) and the question audio played; the invitation link on the recruiter page used the tunnel address. 189 tests pass (15 new). After stopping, the address answered 530 (gone).
 - Interview list: 227 tests pass (19 new). Screenshots with 6 sample interviews in every state, at desktop and phone width.
+- Close interview: 243 tests pass (16 new: who can be closed, answers kept and the rest filled, only interview fields change, candidate can't continue, refused too early, a failing graph leaves the interview untouched). Real run on a temporary database: 2 of 5 answered, closed, status done.
 
 ## Problems
 
