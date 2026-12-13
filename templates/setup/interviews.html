@@ -1,0 +1,67 @@
+{% extends "setup/base.html" %}
+{% block title %}Interviews{% endblock %}
+{% block nav_list %}is-on{% endblock %}
+
+{% set labels = {"": "All", "invited": "Invited", "in_progress": "In progress", "done": "Done", "sent": "Sent"} %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Recruiter</p>
+      <h1>Interviews</h1>
+    </div>
+    <a class="primary as-button" href="/setup">+ New interview</a>
+  </div>
+
+  <div class="toolbar">
+    <nav class="filters" aria-label="Filter by status">
+      {% for key in [""] + statuses %}
+        <a class="filter {% if status == key %}is-on{% endif %}"
+           href="/setup/interviews?{% if key %}status={{ key }}{% endif %}{% if q %}{{ '&' if key }}q={{ q | urlencode }}{% endif %}">
+          {{ labels[key] }} <span class="count">{{ counts[key or "all"] }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    <form class="search" method="get" action="/setup/interviews">
+      {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Search name, email or job" aria-label="Search">
+    </form>
+  </div>
+
+  {% if rows %}
+    <div class="table" role="table">
+      <div class="table-row table-head" role="row">
+        <span role="columnheader">Candidate</span>
+        <span role="columnheader">Job</span>
+        <span role="columnheader">Deadline</span>
+        <span role="columnheader">Status</span>
+      </div>
+      {% for row in rows %}
+        <a class="table-row" role="row" href="/setup/interviews/{{ row.id }}">
+          <span class="cell-candidate" role="cell">
+            <strong>{{ row.name }}</strong>
+            <small>{{ row.email }}</small>
+          </span>
+          <span class="cell-job" role="cell">{{ row.job }}</span>
+          <span class="cell-deadline" role="cell">
+            {{ row.deadline.strftime("%d %b %Y, %H:%M") }}
+            {% if row.attention %}<small class="warn">{{ row.attention }}</small>{% endif %}
+          </span>
+          <span role="cell"><span class="pill pill-{{ row.status }}">{{ labels[row.status] }}</span></span>
+        </a>
+      {% endfor %}
+    </div>
+  {% elif counts.all == 0 %}
+    <div class="card empty">
+      <h2>No interviews yet</h2>
+      <p class="hint">Create the first one: add a candidate, a job description and their CV.</p>
+      <a class="primary as-button" href="/setup">+ New interview</a>
+    </div>
+  {% else %}
+    <div class="card empty">
+      <h2>Nothing matches</h2>
+      <p class="hint">Try another search or status.</p>
+      <a class="secondary as-button" href="/setup/interviews">Show all interviews</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -16,7 +16,7 @@
         <div><dt>Email</dt><dd>{{ record.candidate_email }}</dd></div>
         <div><dt>Voice</dt><dd>{{ record.voice | capitalize }}</dd></div>
         <div><dt>Deadline</dt><dd>{{ record.deadline.strftime("%a %d %b %Y, %H:%M") }}</dd></div>
-        <div><dt>Status</dt><dd><span class="pill pill-{{ record.status }}">{{ record.status | replace("_", " ") }}</span></dd></div>
+        <div><dt>Status</dt><dd><span class="pill pill-{{ record.status }}">{{ record.status | replace("_", " ") | capitalize }}</span></dd></div>
       </dl>
     </section>
 
@@ -57,7 +57,7 @@
     {% endfor %}
   </ol>
 
-  <p class="back"><a href="/setup">← Create another interview</a></p>
+  <p class="back"><a href="/setup/interviews">← All interviews</a></p>
 {% endblock %}
 
 {% block scripts %}

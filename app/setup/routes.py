@@ -17,6 +17,7 @@ from app.schemas import InterviewRecord
 from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
 from app.setup.editing import MAX_QUESTIONS, MIN_QUESTIONS, EditError, build_questions, check_can_edit
 from app.setup.invitation import InvitationError, check_can_invite, send_invitation
+from app.setup.listing import STATUSES, list_rows
 from app.tunnel import public_base_url
 
 log = logging.getLogger(__name__)
@@ -99,6 +100,16 @@ async def create_interview(
     log.info("Created interview %s with %d questions", record.id, len(record.questions))
     # redirect, so refreshing the page doesn't create a second interview
     return RedirectResponse(f"/setup/interviews/{record.id}", status_code=303)
+
+
+@router.get("/setup/interviews")
+def list_interviews(request: Request, status: str = "", q: str = ""):
+    rows, counts = list_rows(store.list_all(), status=status, query=q)
+    return templates.TemplateResponse(
+        request, "setup/interviews.html",
+        {"rows": rows, "counts": counts, "status": status if status in STATUSES else "",
+         "q": q, "statuses": STATUSES},
+    )
 
 
 @router.get("/setup/interviews/{interview_id}")
