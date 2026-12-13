@@ -17,7 +17,7 @@ def new_record():
 
 
 def no_follow_ups(monkeypatch):
-    monkeypatch.setattr(interviewer, "write_follow_up", lambda question, answer: None)
+    monkeypatch.setattr(interviewer, "write_follow_up", lambda question, answer, cv: None)
 
 
 def test_start_welcomes_and_asks_the_first_question():
