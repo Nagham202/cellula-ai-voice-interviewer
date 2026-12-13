@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     # used for links in emails, so it must be reachable from the candidate's device
     public_base_url: str = "http://localhost:8000"
+    # cloudflared's metrics page; when set and the tunnel runs, links use the tunnel's address
+    tunnel_metrics_url: str = ""
 
     llm_provider: Literal["fake", "groq", "ollama"] = "fake"
     groq_api_key: str = ""

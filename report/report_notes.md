@@ -29,6 +29,9 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Check set (Step 7): 10 made-up job + CV pairs in `evals/setup/question_cases.json`: 7 different jobs (backend, frontend, data analyst, DevOps, QA, Android, ML) and 3 hard cases (CV from another field, CV full of personal details, almost empty texts). Same layout as Person 2's classifier evaluation.
 - Checked by simple rules instead of a second LLM as judge: 5 questions, 5 different skills, every question on a job skill (keywords per case), at least one question uses the CV, nothing about age/family/religion/health/nationality, speakable (max 50 words, no "write code", no yes/no). Rules are free, fast and repeatable; their weakness is keyword matching, so all questions of the hard cases were also read by hand.
 - README rewritten for the team and readers on GitHub: stage status table, an architecture diagram and a status diagram in Mermaid (GitHub draws them from the text, so they stay next to the code and need no image file), the field ownership table, settings, evaluation results and the macOS certificate fix.
+- Bonus, tunnel (on its own branch `bonus-tunnel`, merged once it worked): a free Cloudflare quick tunnel (`cloudflare/cloudflared:2026.12.0`, Compose profile `tunnel`), so a candidate outside the network can open the link, over HTTPS, which browsers need for the camera and microphone. No account needed.
+- The quick tunnel's address is random and changes on every start, so the app reads it from cloudflared's metrics page (`/quicktunnel`) instead of copying it into `.env`, and asks again every 30 seconds so a restarted tunnel never leaves old links.
+- Security: the recruiter pages have no login and interview ids are only 6 characters, so through the tunnel only an allow-list works (`/interview/`, `/static/`, `/media/`, `/health`); everything else answers 403. Requests through Cloudflare carry a `cf-ray` header, local ones don't. An allow-list (not a block-list) so new recruiter pages from Review are protected without changes.
 
 ## Results
 
@@ -50,6 +53,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Check set with Groq `openai/gpt-oss-120b`, run 1: 9/10 cases passed every check; 1 error (`cv_does_not_match`: broken JSON twice in a row). Could not reproduce it in 9 more tries of that case. Run 2: 10/10, average 2.4 s per case, slowest 4.3 s.
 - Check set with Ollama `llama3.1:8b`: 9/10 (the personal-details case didn't use the CV), average 10.5 s per case. All other checks 10/10.
 - Read by hand (hard cases, both models): no question touched the personal details; the mismatched CV got Java/Spring questions, not design ones; the almost empty texts still gave 5 sensible IT support questions. Weak spots: some questions have two parts ("how would you... and what..."), and with a mismatched CV Groq built all 5 questions around the candidate's one small project.
+- Tunnel, tested for real in both modes (app in Docker, and uvicorn on the Mac): from outside, `/health`, `/interview/<token>` and the static files answered 200, `/setup` and `/docs` 403; the candidate's start request worked through the tunnel (200 in 4.7 s) and the question audio played; the invitation link on the recruiter page used the tunnel address. 189 tests pass (15 new). After stopping, the address answered 530 (gone).
 
 ## Problems
 

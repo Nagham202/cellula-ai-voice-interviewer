@@ -133,6 +133,31 @@ Email: `docker compose --profile mail up -d` starts Mailpit, a test mail server.
 Invitations sent from the recruiter page show up at http://localhost:8025 instead of
 a real inbox. It works for the app in Docker and for `uvicorn` on your Mac.
 
+## Share the interview with a candidate outside your network (tunnel)
+
+```bash
+docker compose --profile tunnel up -d
+```
+
+This starts a free Cloudflare quick tunnel: a public `https://….trycloudflare.com` address
+for the app, with no account needed. Invitation links use it automatically. The address
+is new every time the tunnel starts, and the app asks the tunnel for it again every 30
+seconds, so links never point to an old one. HTTPS also matters for the candidate page:
+browsers allow the camera and microphone only on HTTPS (or `localhost`).
+
+Through the tunnel, **only the candidate's parts work** (`/interview/…`, `/static/…`,
+`/media/…`, `/health`). The recruiter pages have no login, so from outside they answer
+403; the recruiter keeps using http://localhost:8000. Cloudflare marks every request it
+forwards (`cf-ray` header), which is how the app tells them apart.
+
+Running the app with `uvicorn` on your Mac instead of in Docker: set
+`TUNNEL_TARGET=http://host.docker.internal:8000` and `TUNNEL_METRICS_URL=http://localhost:2000`
+in `.env`, and start only the tunnel: `docker compose --profile tunnel up -d tunnel`.
+
+Stop it when you're done (`docker compose stop tunnel`): while it runs, anyone with the
+address can reach the candidate page. A quick tunnel is for demos and testing; a real
+deployment would use a named tunnel with a fixed address and a login for recruiters.
+
 ## Settings
 
 All settings are in `.env` (copy it from [.env.example](.env.example)). The main ones:
@@ -143,7 +168,7 @@ All settings are in `.env` (copy it from [.env.example](.env.example)). The main
 | `GROQ_API_KEY`, `GROQ_MODEL` | your key; a Groq model | empty; `openai/gpt-oss-120b` |
 | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | where Ollama runs; a pulled model | `http://localhost:11434`; `llama3.1:8b` |
 | `STT_PROVIDER`, `TTS_PROVIDER` | speech to text; text to speech | `fake`; `piper` |
-| `PUBLIC_BASE_URL` | the start of the link in the invitation | `http://localhost:8000` |
+| `PUBLIC_BASE_URL` | the start of the link in the invitation (the tunnel's address replaces it while the tunnel runs) | `http://localhost:8000` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail server | Mailpit on `localhost:1025` |
 
 ## How well it works

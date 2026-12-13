@@ -10,13 +10,13 @@ from pydantic import ValidationError
 from pydantic_core import to_jsonable_python
 
 from app import store
-from app.config import settings
 from app.graph import GRAPHS
 from app.llm import LLMError, LLMUnavailableError
 from app.mailer import MailError
 from app.schemas import InterviewRecord
 from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
 from app.setup.invitation import InvitationError, check_can_invite, send_invitation
+from app.tunnel import public_base_url
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["setup"])
@@ -24,7 +24,7 @@ templates = Jinja2Templates(directory=Path(__file__).parent.parent.parent / "tem
 
 
 def interview_link(record: InterviewRecord) -> str:
-    return f"{settings.public_base_url.rstrip('/')}/interview/{record.token}"
+    return f"{public_base_url()}/interview/{record.token}"
 
 
 @router.get("/setup")
