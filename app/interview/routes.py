@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from langsmith import trace
 
 from app import graph, store
 from app.config import settings
@@ -145,19 +146,22 @@ def take_turn(token: str, file: UploadFile, background_tasks: BackgroundTasks,
 
     path, media = save_recording(interview, file)
 
-    # Time each step, to see where the waiting comes from
-    question = current_question(interview)
-    begin = time.perf_counter()
-    said = transcribe(path, question)
-    heard_at = time.perf_counter()
-    kind = classify(said, question)
-    sorted_at = time.perf_counter()
-    text = reply(interview, said, kind, media, camera_covered)
-    interview["progress"]["last_answer_id"] = answer_id
-    save_interview(interview)
-    replied_at = time.perf_counter()
-    response = spoken(interview, text)
-    spoken_at = time.perf_counter()
+    # When LangSmith tracing is on, the whole turn is one trace, with every step inside it
+    with trace("interview_turn", inputs={"interview_id": interview["id"]}) as run:
+        # Time each step, to see where the waiting comes from
+        question = current_question(interview)
+        begin = time.perf_counter()
+        said = transcribe(path, question)
+        heard_at = time.perf_counter()
+        kind = classify(said, question)
+        sorted_at = time.perf_counter()
+        text = reply(interview, said, kind, media, camera_covered)
+        interview["progress"]["last_answer_id"] = answer_id
+        save_interview(interview)
+        replied_at = time.perf_counter()
+        response = spoken(interview, text)
+        spoken_at = time.perf_counter()
+        run.end(outputs={"said": said, "kind": kind, "reply": text})
     logger.info(
         "Turn: speech to text %.1fs, classify %.1fs, reply %.1fs, text to speech %.1fs, total %.1fs",
         heard_at - begin, sorted_at - heard_at, replied_at - sorted_at, spoken_at - replied_at, spoken_at - begin,
