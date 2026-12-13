@@ -37,6 +37,10 @@ Docker it can only use the CPU). The app container reaches it automatically. To 
 Ollama inside Docker instead, set `OLLAMA_BASE_URL_DOCKER=http://ollama:11434` in `.env`
 and start with `docker compose --profile ollama up -d`.
 
+Email: `docker compose --profile mail up -d` starts Mailpit, a test mail server.
+Invitations sent from the recruiter page show up at http://localhost:8025 instead of
+a real inbox. It works for the app in Docker and for `uvicorn` on your Mac.
+
 ## How it fits together
 
 Three stages, each run by its own small LangGraph graph, meet only in one shared

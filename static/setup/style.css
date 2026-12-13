@@ -9,3 +9,4 @@ button { padding: .6rem 1.2rem; font: inherit; border: 0; border-radius: 6px; ba
 dt { font-weight: 600; margin-top: .5rem; }
 dd { margin: 0; }
 .key-points { color: #475467; font-size: .9rem; }
+.success { background: #e6f6ec; border: 1px solid #a6dcb7; padding: .6rem; border-radius: 6px; }
