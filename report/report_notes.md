@@ -26,6 +26,8 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - `send_email()` lives in `app/mailer.py` (shared), so Review can reuse it for the feedback email. TLS and login only when `SMTP_USER` is set: Mailpit needs neither, Gmail on 587 needs both.
 - Mailpit (pinned `axllent/mailpit:v1.35.1`) as the test mail server, behind a Compose profile `mail`: it shows emails in a browser inbox at localhost:8025 and never delivers them. Inside Docker the app reaches it as `mailpit` (`SMTP_HOST_DOCKER` overrides this for a real server).
 - The expired/used link rules were already in Person 2's routes (409 on start), so Setup only tests them against links it creates instead of writing them twice. Reopening a page mid-interview continues it instead of refusing, which is kinder after a browser crash.
+- Check set (Step 7): 10 made-up job + CV pairs in `evals/setup/question_cases.json`: 7 different jobs (backend, frontend, data analyst, DevOps, QA, Android, ML) and 3 hard cases (CV from another field, CV full of personal details, almost empty texts). Same layout as Person 2's classifier evaluation.
+- Checked by simple rules instead of a second LLM as judge: 5 questions, 5 different skills, every question on a job skill (keywords per case), at least one question uses the CV, nothing about age/family/religion/health/nationality, speakable (max 50 words, no "write code", no yes/no). Rules are free, fast and repeatable; their weakness is keyword matching, so all questions of the hard cases were also read by hand.
 
 ## Results
 
@@ -44,6 +46,9 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - PR #7 (recruiter page + Question agent, with Person 2's work merged in): CI green, merged into `main`. 89 tests pass (68 Setup, 21 Interview).
 - Step 5: 105 tests pass (16 new, all offline with a fake `httpx.post`). Real run of the Question agent on the sample job and CV: Groq 5 valid questions in 1.9 s, based on the CV's projects; Ollama `llama3.1:8b` 5 valid questions in 15.9 s, more generic. Groq is the default for the demo, Ollama the offline backup.
 - Step 6: 166 tests pass (16 new; SMTP replaced with a fake). End to end with real Mailpit: interview created, invitation arrived with the right name, job title, deadline and link, and the link opens the candidate page (200). Also sent from inside the Docker container to Mailpit.
+- Check set with Groq `openai/gpt-oss-120b`, run 1: 9/10 cases passed every check; 1 error (`cv_does_not_match`: broken JSON twice in a row). Could not reproduce it in 9 more tries of that case. Run 2: 10/10, average 2.4 s per case, slowest 4.3 s.
+- Check set with Ollama `llama3.1:8b`: 9/10 (the personal-details case didn't use the CV), average 10.5 s per case. All other checks 10/10.
+- Read by hand (hard cases, both models): no question touched the personal details; the mismatched CV got Java/Spring questions, not design ones; the almost empty texts still gave 5 sensible IT support questions. Weak spots: some questions have two parts ("how would you... and what..."), and with a mismatched CV Groq built all 5 questions around the candidate's one small project.
 
 ## Problems
 
@@ -54,3 +59,6 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Groq answered 404 "model does not exist" for `llama-3.3-70b-versatile`: the model was shut down. Listed the available models with the API and switched. Lesson: model names change, so the model is a setting, not code.
 - Groq's JSON mode can answer 400 `json_validate_failed` instead of a reply when the model writes broken JSON. Treated like any broken JSON: `ask_llm_json` asks again.
 - The first real invitation took 35 seconds to send. `smtplib` looks up the computer's full network name (`socket.getfqdn()`) for its greeting, and on this Mac that lookup took 35 s. Passing `local_hostname=socket.gethostname()` brought it to 0.01 s.
+- Starting an interview failed with "We could not start the interview. Check your internet connection." The real error was `SSL: CERTIFICATE_VERIFY_FAILED` while Piper downloaded the voice: Python from python.org on macOS comes without trusted certificates. Fix (once per Mac): run `/Applications/Python 3.12/Install Certificates.command`. Docker is not affected (Linux image has its own certificates).
+- One Groq run of the Question agent failed with broken JSON twice in a row (1 of 26 Groq runs of the agent during the check set). The recruiter sees "try again" (502) and nothing is saved, which is acceptable for now. If it happens more often, `generate_questions` could also retry on an `LLMError` from broken JSON.
+- First version of the fairness test expected 4 forbidden words but got 5: "church choir" matches both the general list ("church") and the case's own list ("choir"). The script was right, the test was wrong.

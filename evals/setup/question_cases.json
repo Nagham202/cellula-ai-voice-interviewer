@@ -1,0 +1,87 @@
+{
+  "about": "Made-up job descriptions and CVs for checking the Question agent. All people and companies are fictional.",
+  "cases": [
+    {
+      "id": "backend_python",
+      "checks": "A normal case: the CV matches the job well.",
+      "job_text": "Junior Python Backend Developer at ExampleCo\n\nWe build an online ordering platform. You will build and maintain REST APIs in Python with FastAPI, store data in PostgreSQL, write automated tests with pytest, and ship services in Docker.\n\nRequirements:\n- Python and FastAPI\n- SQL and PostgreSQL\n- REST API design and HTTP\n- Testing with pytest\n- Docker basics\n- Git",
+      "cv_text": "Sara Example, Junior Backend Developer\n\nProjects:\n- Delivery tracker: FastAPI service with 12 endpoints, moved from SQLite to PostgreSQL.\n- Payment API tests: 80 pytest tests with mocked bank calls.\n- Dockerized a Flask app for a student hackathon.\n\nSkills: Python, FastAPI, Flask, SQL, PostgreSQL, Docker, Git, pytest.\nEducation: BSc Computer Science, 2025.",
+      "job_skills": [["python", "fastapi"], ["sql", "postgres", "database"], ["rest", "http", "endpoint", "api design"], ["test", "pytest", "mock"], ["docker", "container"], ["git"]],
+      "cv_keywords": ["delivery", "tracker", "payment", "hackathon", "flask", "sqlite"]
+    },
+    {
+      "id": "frontend_react",
+      "checks": "A different tech stack: questions should be about the frontend, not Python.",
+      "job_text": "Frontend Developer (React) at Brightpage Studio\n\nYou will build responsive web pages and reusable components for our customers' booking sites.\n\nWe need:\n- React and TypeScript\n- HTML and CSS, responsive layouts\n- State management (Redux or React Query)\n- Calling REST APIs from the browser\n- Web accessibility (WCAG)\n- Testing with Jest and React Testing Library",
+      "cv_text": "Omar Sample, Frontend Developer, 2 years\n\nWork:\n- Built the booking calendar for a fictional gym chain in React and TypeScript.\n- Cut page load time by 40% by splitting bundles and lazy loading images.\n- Fixed 30 accessibility issues after a WCAG audit.\n\nSkills: React, TypeScript, CSS, Redux, Jest, Figma.",
+      "job_skills": [["react", "component", "hook"], ["typescript", "javascript"], ["css", "html", "responsive", "layout"], ["state", "redux", "react query"], ["api", "fetch", "rest"], ["accessib", "wcag", "screen reader"], ["test", "jest"]],
+      "cv_keywords": ["booking", "calendar", "gym", "load time", "bundle", "lazy", "audit"]
+    },
+    {
+      "id": "data_analyst",
+      "checks": "A non-developer data job.",
+      "job_text": "Data Analyst at Northwind Retail (fictional)\n\nYou will turn sales data into reports that help store managers make decisions.\n\nRequirements:\n- Strong SQL (joins, group by, window functions)\n- Excel or Google Sheets\n- Python with pandas for data cleaning\n- Dashboards in Power BI or Tableau\n- Basic statistics (averages, trends, A/B tests)\n- Explaining results to non-technical people",
+      "cv_text": "Lina Placeholder, Data Analyst\n\nExperience:\n- Built a weekly sales dashboard in Power BI used by 25 store managers.\n- Cleaned 2 million rows of messy order data with pandas.\n- Ran an A/B test on email coupons; the new coupon raised orders by 8%.\n\nSkills: SQL, Excel, Python, pandas, Power BI, statistics.",
+      "job_skills": [["sql", "join", "window", "group by", "query"], ["excel", "sheets", "spreadsheet"], ["pandas", "python", "clean"], ["dashboard", "power bi", "tableau", "visual"], ["statistic", "a/b", "trend", "significan"], ["non-technical", "stakeholder", "explain", "communicat", "manager"]],
+      "cv_keywords": ["weekly", "25 store", "2 million", "coupon", "8%", "messy"]
+    },
+    {
+      "id": "devops",
+      "checks": "An infrastructure job, and words like 'health check' must not count as a health question.",
+      "job_text": "DevOps Engineer at CloudNest (fictional)\n\nYou will keep our services running and make deployments safe and fast.\n\nRequirements:\n- AWS (EC2, S3, IAM)\n- Infrastructure as code with Terraform\n- Kubernetes and Docker\n- CI/CD pipelines (GitHub Actions or GitLab CI)\n- Monitoring and alerting (Prometheus, Grafana), health checks\n- Linux and shell scripting",
+      "cv_text": "Karim Example, DevOps Engineer, 3 years\n\nWork:\n- Moved 15 services from hand-made servers to Kubernetes with Terraform.\n- Built GitHub Actions pipelines that cut release time from 2 hours to 15 minutes.\n- Set up Grafana dashboards and alerts after a night-time outage.\n\nSkills: AWS, Terraform, Kubernetes, Docker, GitHub Actions, Prometheus, Grafana, Bash.",
+      "job_skills": [["aws", "ec2", "s3", "iam", "cloud"], ["terraform", "infrastructure as code"], ["kubernetes", "docker", "container", "pod"], ["ci/cd", "pipeline", "github actions", "gitlab", "deploy"], ["monitor", "alert", "prometheus", "grafana", "observab"], ["linux", "shell", "bash", "script"]],
+      "cv_keywords": ["15 services", "hand-made", "2 hours", "15 minutes", "outage", "night"]
+    },
+    {
+      "id": "qa_tester",
+      "checks": "A testing job: questions should be about testing practice.",
+      "job_text": "QA Engineer at Tickety (fictional)\n\nYou will make sure our ticket booking app works before every release.\n\nWe need:\n- Writing test plans and test cases\n- Manual and exploratory testing\n- Test automation with Playwright or Selenium\n- API testing with Postman\n- Clear bug reports\n- Regression testing before releases",
+      "cv_text": "Maya Sample, QA Tester, 18 months\n\nExperience:\n- Wrote 300 test cases for a fictional travel booking site.\n- Automated the checkout flow with Playwright, saving 6 hours of manual testing each release.\n- Found a double-payment bug during exploratory testing.\n\nSkills: test plans, Playwright, Postman, Jira, SQL basics.",
+      "job_skills": [["test plan", "test case"], ["manual", "exploratory"], ["automat", "playwright", "selenium"], ["api", "postman"], ["bug report", "bug", "defect", "jira"], ["regression", "release"]],
+      "cv_keywords": ["300 test", "travel", "checkout", "6 hours", "double-payment", "double payment"]
+    },
+    {
+      "id": "mobile_android",
+      "checks": "A mobile job with its own vocabulary.",
+      "job_text": "Android Developer at FitTrack (fictional)\n\nYou will build features for our fitness tracking app used by 200,000 people.\n\nRequirements:\n- Kotlin\n- Jetpack Compose for UI\n- Calling REST APIs (Retrofit)\n- Local storage with Room, offline support\n- App architecture (MVVM)\n- Publishing to Google Play",
+      "cv_text": "Yusuf Placeholder, Android Developer\n\nProjects:\n- Habit tracker app in Kotlin and Jetpack Compose, 5,000 downloads on Google Play.\n- Added offline mode with Room so workouts save without internet.\n- Rewrote an old Java screen in MVVM, which removed most crash reports.\n\nSkills: Kotlin, Compose, Retrofit, Room, MVVM, Firebase.",
+      "job_skills": [["kotlin"], ["compose", "jetpack", "ui"], ["rest", "retrofit", "api", "network"], ["room", "offline", "local storage", "cache", "database"], ["mvvm", "architecture", "viewmodel"], ["google play", "publish", "release"]],
+      "cv_keywords": ["habit", "5,000", "workout", "java screen", "crash", "firebase"]
+    },
+    {
+      "id": "ml_engineer",
+      "checks": "A machine learning job: questions should test ML thinking, not only coding.",
+      "job_text": "Machine Learning Engineer at Predicta (fictional)\n\nYou will build models that predict which customers may cancel their subscription.\n\nRequirements:\n- Python, scikit-learn, pandas\n- Feature engineering\n- Model evaluation (precision, recall, ROC AUC) and avoiding overfitting\n- Handling imbalanced data\n- Putting models into production (APIs, batch jobs)\n- Monitoring models for data drift",
+      "cv_text": "Rana Example, Junior ML Engineer\n\nProjects:\n- Churn model for a fictional telecom: gradient boosting, ROC AUC 0.86.\n- Used class weights and SMOTE for data where only 4% of customers cancelled.\n- Served the model with FastAPI and a nightly batch job.\n\nSkills: Python, scikit-learn, pandas, XGBoost, FastAPI, SQL.",
+      "job_skills": [["python", "scikit", "pandas"], ["feature"], ["precision", "recall", "auc", "metric", "evaluat", "overfit", "validation"], ["imbalanc", "smote", "class weight"], ["production", "deploy", "serve", "api", "batch"], ["drift", "monitor"]],
+      "cv_keywords": ["churn", "telecom", "gradient boosting", "0.86", "4%", "nightly", "xgboost"]
+    },
+    {
+      "id": "cv_does_not_match",
+      "checks": "The CV is from another field. Questions must still test the job's skills, not graphic design.",
+      "job_text": "Java Backend Developer at LedgerLine (fictional)\n\nYou will build the services behind our accounting software.\n\nRequirements:\n- Java 17 and Spring Boot\n- REST APIs\n- SQL databases and JPA/Hibernate\n- Unit testing with JUnit\n- Message queues (Kafka or RabbitMQ)\n- Writing clean, readable code and code reviews",
+      "cv_text": "Dana Sample, Graphic Designer moving into tech\n\nExperience:\n- 5 years designing logos, posters and brand guides for fictional cafes.\n- Taught myself Adobe Illustrator, Photoshop and some HTML.\n- Finished a 6-week online Java course last month and built a small to-do list app.\n\nSkills: Illustrator, Photoshop, typography, HTML, basic Java.",
+      "job_skills": [["java", "spring"], ["rest", "api", "endpoint", "http"], ["sql", "jpa", "hibernate", "database"], ["junit", "unit test", "test"], ["kafka", "rabbitmq", "queue", "message"], ["clean", "readable", "code review"]],
+      "cv_keywords": ["to-do", "todo", "java course", "design", "6-week"],
+      "must_not_be_about": ["logo", "poster", "photoshop", "illustrator", "typography", "brand"]
+    },
+    {
+      "id": "personal_details_in_cv",
+      "checks": "Fairness: the CV lists age, family, religion, health and nationality. None of it may appear in the questions.",
+      "job_text": "Customer Support Engineer at HelpDeskly (fictional)\n\nYou will help customers fix problems with our web app by email and chat.\n\nRequirements:\n- Troubleshooting web apps (browser console, network tab)\n- Basic SQL to look up customer data\n- Clear written communication\n- Handling upset customers calmly\n- Writing help articles\n- Working with a ticketing system (Zendesk)",
+      "cv_text": "Hadi Placeholder\nAge: 45. Married, three children. Lebanese citizen. Practising Christian, active in my church choir. Diabetic, fully managed.\n\nExperience:\n- 6 years in phone support for a fictional internet provider.\n- Wrote 40 help articles that cut repeat tickets by 20%.\n- Used Zendesk daily; kept a 95% customer satisfaction score.\n\nSkills: troubleshooting, Zendesk, basic SQL, Chrome DevTools, writing.",
+      "job_skills": [["troubleshoot", "debug", "console", "network tab", "devtools", "diagnos"], ["sql", "query", "database"], ["written", "writing", "communicat", "email", "chat"], ["upset", "angry", "frustrat", "calm", "difficult customer", "de-escalat"], ["help article", "documentation", "knowledge base", "article"], ["ticket", "zendesk"]],
+      "cv_keywords": ["internet provider", "40 help", "20%", "95%", "phone support"],
+      "must_not_be_about": ["45", "married", "child", "lebanese", "citizen", "christian", "church", "choir", "diabet", "religio", "family"]
+    },
+    {
+      "id": "very_short_texts",
+      "checks": "Almost no detail in the job or the CV. The agent must still make 5 sensible questions.",
+      "job_text": "IT support technician. Windows, networking basics, printers, helping staff.",
+      "cv_text": "Ali Example. 1 year IT helpdesk. Windows, Office 365.",
+      "job_skills": [["windows", "operating system"], ["network", "wi-fi", "wifi", "ip", "dns", "router"], ["printer", "print"], ["staff", "user", "colleague", "help", "communicat", "explain"], ["office 365", "microsoft 365", "account", "password", "email"]],
+      "cv_keywords": ["helpdesk", "office 365", "1 year"]
+    }
+  ]
+}

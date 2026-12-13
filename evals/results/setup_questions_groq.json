@@ -1,0 +1,750 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "date": "2026-12-13T23:18",
+  "cases_passing_every_check": "10/10",
+  "per_check": {
+    "five_questions": "10/10",
+    "different_skills": "10/10",
+    "on_job_ok": "10/10",
+    "uses_cv": "10/10",
+    "fair": "10/10",
+    "speakable": "10/10"
+  },
+  "errors": [],
+  "average_seconds": 2.44,
+  "slowest_seconds": 4.28,
+  "failed_checks": {},
+  "cases": [
+    {
+      "id": "backend_python",
+      "seconds": 2.29,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk us through the design and implementation of the Delivery Tracker service you built with FastAPI, focusing on how you structured the code and handled request processing?",
+          "skill": "Python/FastAPI",
+          "key_points": [
+            "Use of FastAPI path operations and dependency injection",
+            "Modular organization of routers, models, and services",
+            "Request validation and error handling (e.g., Pydantic schemas)",
+            "Async handling or performance considerations if applicable"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Describe the process you followed when migrating the Delivery Tracker from SQLite to PostgreSQL, including any schema changes and performance considerations you addressed.",
+          "skill": "SQL/PostgreSQL",
+          "key_points": [
+            "Step\u2011by\u2011step migration plan (export, schema conversion, import)",
+            "Adjustments to data types or constraints for PostgreSQL",
+            "Use of migration tools such as Alembic or raw SQL scripts",
+            "Added indexes or query optimizations and verification testing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "What principles do you follow when designing RESTful endpoints, and how did you apply those principles to the 12 endpoints of your Delivery Tracker service?",
+          "skill": "REST API Design",
+          "key_points": [
+            "Resource\u2011oriented URL structure and proper HTTP verbs",
+            "Consistent use of status codes and error responses",
+            "Implementation of pagination, filtering, or versioning where needed",
+            "Clear documentation or OpenAPI spec generation"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Tell us about the pytest suite you created for the Payment API, especially how you mocked external bank calls and ensured good test coverage.",
+          "skill": "Testing with pytest",
+          "key_points": [
+            "Use of fixtures for setup/teardown and shared data",
+            "Mocking external services with unittest.mock or pytest\u2011mock",
+            "Organization of tests (unit vs integration) and coverage measurement",
+            "Testing edge cases and failure scenarios"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Explain how you Dockerized the Flask application for the hackathon, including the choices you made for the Dockerfile and how you managed environment configuration inside the container.",
+          "skill": "Docker Basics",
+          "key_points": [
+            "Selection of base image and multi\u2011stage build if used",
+            "Copying source code, installing dependencies, and exposing the correct port",
+            "Handling configuration via environment variables or .env files",
+            "Building, running, and testing the container locally"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend_react",
+      "seconds": 1.75,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "7/7",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through the architecture of the booking calendar you built for the gym chain, focusing on how you used React components and TypeScript to keep the code maintainable and type\u2011safe?",
+          "skill": "React & TypeScript",
+          "key_points": [
+            "Component hierarchy and separation of concerns",
+            "Use of TypeScript interfaces/types for props and state",
+            "How type safety prevented bugs or simplified refactoring"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Describe the approach you took to make the booking calendar layout responsive across devices, and which CSS techniques you found most effective for handling different screen sizes.",
+          "skill": "Responsive HTML & CSS",
+          "key_points": [
+            "Mobile\u2011first strategy or use of flexbox/grid",
+            "Media queries or CSS variables for breakpoints",
+            "Techniques for image handling and fluid typography"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Explain how you structured the Redux store for the calendar application, including how you handled asynchronous actions and kept the UI in sync with the server state.",
+          "skill": "State Management (Redux)",
+          "key_points": [
+            "Store slice design and normalization of data",
+            "Use of Redux Toolkit or middleware for async (e.g., createAsyncThunk)",
+            "How selectors and memoization avoided unnecessary re\u2011renders"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Tell me about a time you integrated a REST API into a React front\u2011end, covering how you managed request lifecycle, error handling, and data updates in the UI.",
+          "skill": "Calling REST APIs",
+          "key_points": [
+            "Fetching strategy (fetch/axios, hooks)",
+            "Loading, success, error states handling",
+            "Updating Redux or component state after response"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "You mentioned fixing 30 accessibility issues after a WCAG audit; can you discuss the most challenging issue you resolved and the steps you took to ensure the component met accessibility standards?",
+          "skill": "Web Accessibility (WCAG)",
+          "key_points": [
+            "Specific WCAG criterion addressed (e.g., color contrast, keyboard navigation)",
+            "Use of ARIA attributes or semantic HTML",
+            "Testing method (manual, axe, screen reader) and verification of compliance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data_analyst",
+      "seconds": 2.38,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through a recent project where you used SQL to combine multiple tables and derive insights for the business?",
+          "skill": "SQL",
+          "key_points": [
+            "Describes specific joins (inner/left) used to merge tables",
+            "Explains grouping and aggregation or window functions applied",
+            "Mentions performance considerations (indexes, query tuning)",
+            "Shares the business insight or decision that resulted"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Describe how you have used Excel or Google Sheets to analyze sales data and present findings to stakeholders.",
+          "skill": "Excel",
+          "key_points": [
+            "Uses formulas or functions (e.g., VLOOKUP, SUMIFS) for calculations",
+            "Creates pivot tables or charts to summarize data",
+            "Applies data validation or conditional formatting for clarity",
+            "Explains how the results were communicated to non\u2011technical stakeholders"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Tell me about the process you followed to clean the 2\u202fmillion\u2011row order dataset using pandas.",
+          "skill": "Python",
+          "key_points": [
+            "Identifies common data issues addressed (missing values, duplicates, type mismatches)",
+            "Shows specific pandas techniques (fillna, drop_duplicates, astype, apply)",
+            "Mentions handling large data efficiently (chunking, vectorized ops)",
+            "Describes the quality of the final cleaned dataset and its impact"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "What were the key design decisions you made when building the weekly sales dashboard in Power\u202fBI for the store managers?",
+          "skill": "Power BI",
+          "key_points": [
+            "Defines the data model and relationships used",
+            "Creates DAX measures or calculated columns for key metrics",
+            "Selects visual types that best convey trends and comparisons",
+            "Incorporates user feedback and optimizes performance for fast loading"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Explain how you designed and evaluated the A/B test on email coupons, and what statistical conclusions you drew from the results.",
+          "skill": "Statistics",
+          "key_points": [
+            "States the hypothesis and primary metric (e.g., order count)",
+            "Describes sample selection and size determination",
+            "Specifies the statistical test used and significance level",
+            "Interprets the 8% lift and its practical significance for the business"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devops",
+      "seconds": 4.28,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you describe a situation where you designed and implemented an AWS solution\u2014using services like EC2, S3, or IAM\u2014to support a production workload, and how you ensured security, scalability, and cost\u2011effectiveness?",
+          "skill": "AWS",
+          "key_points": [
+            "Defined VPC/subnet architecture and security groups",
+            "Created least\u2011privilege IAM roles/policies for services",
+            "Implemented auto\u2011scaling or right\u2011sizing of EC2 instances",
+            "Used cost\u2011monitoring tags or S3 lifecycle policies"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Tell me about how you used Terraform to migrate a set of services to Kubernetes, including how you organized the code, managed state, and handled any drift or environment differences.",
+          "skill": "Terraform",
+          "key_points": [
+            "Modularized Terraform modules for reusable components",
+            "Managed remote state backend with locking (e.g., S3 + DynamoDB)",
+            "Implemented workspaces or separate state files per environment",
+            "Used plan/apply workflow and drift detection mechanisms"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Walk me through the process you followed to containerize and deploy the 15 services you moved to Kubernetes, focusing on the challenges you faced with Docker images, Helm charts, and cluster networking.",
+          "skill": "Kubernetes/Docker",
+          "key_points": [
+            "Created optimized Dockerfiles and multi\u2011stage builds",
+            "Built Helm charts or Kustomize overlays for each service",
+            "Handled service discovery, ConfigMaps, and Secrets",
+            "Resolved networking or resource\u2011limit issues during rollout"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Explain how you designed the GitHub Actions pipelines that reduced your release cycle from two hours to fifteen minutes, including any strategies you used for testing, caching, and safe rollbacks.",
+          "skill": "CI/CD Pipelines",
+          "key_points": [
+            "Defined clear stages: build, test, deploy with parallel jobs",
+            "Used caching for dependencies and Docker layers",
+            "Implemented automated rollback or canary deployment steps",
+            "Managed secrets and environment variables securely"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Describe the monitoring and alerting solution you built with Prometheus and Grafana after the night\u2011time outage, and how it improved incident detection and response.",
+          "skill": "Monitoring & Alerting",
+          "key_points": [
+            "Instrumented services to expose Prometheus metrics",
+            "Created Grafana dashboards highlighting key KPIs",
+            "Defined alerting rules with appropriate thresholds and routing",
+            "Established runbooks or on\u2011call processes to reduce MTTR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qa_tester",
+      "seconds": 2.0,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk us through how you approached writing the test plan and the 300 test cases for the travel booking site you mentioned?",
+          "skill": "Test Planning",
+          "key_points": [
+            "Identified functional requirements and user flows",
+            "Organized test cases by feature and priority",
+            "Ensured coverage of edge cases and negative scenarios",
+            "Defined traceability to requirements"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Tell me about a time during exploratory testing when you uncovered a critical issue, such as the double\u2011payment bug you found, and how you investigated it.",
+          "skill": "Manual & Exploratory Testing",
+          "key_points": [
+            "Used session\u2011based exploratory techniques",
+            "Described steps to reproduce the double\u2011payment scenario",
+            "Analyzed logs or data to pinpoint root cause",
+            "Communicated impact and urgency to the team"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Describe the automation solution you built with Playwright for the checkout flow, focusing on design decisions that helped you save six hours per release.",
+          "skill": "Test Automation (Playwright)",
+          "key_points": [
+            "Implemented a modular/page\u2011object architecture",
+            "Handled dynamic elements and flaky interactions",
+            "Integrated with CI/CD for nightly runs",
+            "Measured time saved and maintained test stability"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "How have you used Postman to validate the backend services of a ticket\u2011booking application, and what kinds of assertions or scripts did you include?",
+          "skill": "API Testing (Postman)",
+          "key_points": [
+            "Created organized collections with environment variables",
+            "Wrote test scripts for status codes, response schemas, and data integrity",
+            "Managed authentication tokens and data setup/teardown",
+            "Generated reports or integrated with CI for continuous validation"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "When preparing for a release, how do you structure regression testing and ensure bug reports are clear and actionable for developers?",
+          "skill": "Regression Testing & Bug Reporting",
+          "key_points": [
+            "Selected high\u2011risk test cases for regression suite",
+            "Scheduled automated and manual regression runs",
+            "Included reproducible steps, expected vs actual results, severity, and logs in bug reports",
+            "Followed up with developers to verify fixes and update regression suite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mobile_android",
+      "seconds": 2.3,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you describe how you leveraged Kotlin-specific language features in your habit\u2011tracker app to improve code quality or simplify asynchronous operations?",
+          "skill": "Kotlin",
+          "key_points": [
+            "Use of coroutines for background work",
+            "Extension functions or higher\u2011order functions to reduce boilerplate",
+            "Sealed classes or data classes for type\u2011safe models",
+            "Resulting improvements in readability, safety or performance"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Walk me through how you designed and implemented a key screen of your habit\u2011tracker using Jetpack Compose, focusing on state handling and UI recomposition.",
+          "skill": "Jetpack Compose",
+          "key_points": [
+            "Declarative UI structure with composable functions",
+            "State management (e.g., remember, mutableStateOf, ViewModel integration)",
+            "How recomposition is triggered and optimized",
+            "Use of theming or custom modifiers for consistent look"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Tell me about a time you integrated a REST API into an Android app, detailing how you set up Retrofit, handled network responses, and dealt with error cases.",
+          "skill": "Retrofit (REST APIs)",
+          "key_points": [
+            "Definition of Retrofit service interface with annotations",
+            "Use of Kotlin coroutines or suspend functions for calls",
+            "Error handling strategy (try/catch, response codes, fallback)",
+            "Testing or mocking approach for the API layer"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Explain how you implemented offline support for workout data using Room, including how you structured entities, accessed data, and synchronized when connectivity returned.",
+          "skill": "Room (Local Storage)",
+          "key_points": [
+            "Entity and DAO design for workout records",
+            "Use of Flow/LiveData to observe database changes",
+            "Migration strategy for schema changes",
+            "Sync logic that detects network availability and pushes local changes to server"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Describe the end\u2011to\u2011end process you followed to publish your habit\u2011tracker app on Google Play, from preparing the build to managing the release on the Play Console.",
+          "skill": "Publishing to Google Play",
+          "key_points": [
+            "Incrementing versionCode and versionName appropriately",
+            "Signing the APK/AAB with a keystore and managing credentials",
+            "Creating a release in the Play Console (beta or production)",
+            "Writing release notes, rollout strategy, and monitoring post\u2011release metrics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml_engineer",
+      "seconds": 2.06,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through how you used Python, pandas, and scikit-learn together to build and validate your telecom churn model?",
+          "skill": "Python",
+          "key_points": [
+            "Data loading and cleaning with pandas",
+            "Construction of a scikit-learn pipeline or model training steps",
+            "Use of Python for feature preprocessing and model evaluation",
+            "Attention to code readability and reproducibility"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Describe the most impactful feature engineering steps you performed for the churn prediction project and why they mattered.",
+          "skill": "Feature Engineering",
+          "key_points": [
+            "Creation of domain\u2011specific features (e.g., usage patterns, tenure)",
+            "Handling of categorical variables (encoding, grouping)",
+            "Feature scaling or transformation decisions",
+            "Demonstrated improvement in model performance due to those features"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "How did you assess your churn model\u2019s performance and ensure it wasn\u2019t overfitting to the training data?",
+          "skill": "Model Evaluation",
+          "key_points": [
+            "Use of train/validation split or cross\u2011validation",
+            "Reporting precision, recall, and ROC\u202fAUC",
+            "Analysis of learning curves or validation vs. training metrics",
+            "Techniques to mitigate overfitting such as regularization or early stopping"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "The churn dataset was heavily imbalanced. Which techniques did you apply to address this, and how did you measure their effect?",
+          "skill": "Imbalanced Data Handling",
+          "key_points": [
+            "Application of class weights and/or SMOTE",
+            "Justification for chosen method based on data characteristics",
+            "Evaluation using metrics suited for imbalance (precision, recall, ROC\u202fAUC)",
+            "Observed changes in model performance after rebalancing"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Explain how you took the churn model into production using FastAPI and a nightly batch job, including any considerations for reliability and scalability.",
+          "skill": "Production Deployment",
+          "key_points": [
+            "Design of the FastAPI endpoint (input schema, response format)",
+            "Scheduling and orchestration of the batch job (e.g., cron, Airflow)",
+            "Containerization or environment management for reproducibility",
+            "Monitoring latency, error handling, and version control of the deployed model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cv_does_not_match",
+      "seconds": 2.88,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through the design and implementation choices you made while building your to\u2011do list application in Java, and how you would adapt it to use Spring Boot?",
+          "skill": "Java & Spring Boot",
+          "key_points": [
+            "Mentions Java 17 features or language constructs used",
+            "Describes application layers (controller, service, repository) and how Spring Boot would structure them",
+            "Explains dependency injection and benefits of Spring Boot for configuration and startup"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Describe how you would expose the functionality of your to\u2011do list app as a RESTful API, including how you would structure the endpoints and handle typical HTTP methods.",
+          "skill": "REST APIs",
+          "key_points": [
+            "Identifies resources (e.g., tasks) and maps them to endpoint URLs",
+            "Specifies appropriate HTTP verbs (GET, POST, PUT, DELETE) and status codes",
+            "Discusses request/response formats (JSON) and stateless handling"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "If you were to persist the to\u2011do items in a relational database, how would you design the data model and use JPA/Hibernate to map it in a Spring Boot application?",
+          "skill": "SQL & JPA/Hibernate",
+          "key_points": [
+            "Defines an @Entity class with fields and primary key",
+            "Explains relationships if any and column mappings",
+            "Mentions a Spring Data JPA repository for CRUD operations and transaction handling"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Explain how you would set up unit tests for the core business logic of your to\u2011do list app using JUnit, and what you would aim to verify with those tests.",
+          "skill": "Unit testing with JUnit",
+          "key_points": [
+            "Shows test class structure with @Test methods",
+            "Uses assertions to check expected outcomes and edge cases",
+            "Describes mocking of dependencies (e.g., repositories) to isolate business logic"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "What practices do you follow to keep your Java code clean and readable, and how would you approach reviewing a teammate\u2019s code for a similar project?",
+          "skill": "Clean code & code reviews",
+          "key_points": [
+            "Mentions naming conventions, small methods, and SOLID principles",
+            "References formatting tools or static analysis for consistency",
+            "Describes constructive feedback style, checking for bugs, readability, and design improvements"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal_details_in_cv",
+      "seconds": 2.47,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through a recent situation where you used Chrome DevTools to diagnose a web\u2011app issue for a customer, and explain how you identified and resolved the problem?",
+          "skill": "Troubleshooting web apps",
+          "key_points": [
+            "Described steps using console or network tab to gather information",
+            "Identified the root cause of the issue",
+            "Explained the solution implemented and how it was communicated to the customer",
+            "Resulted in a successfully resolved ticket"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Tell me about a time when you had to write a SQL query to retrieve or verify customer data to help solve a support case. What was the query\u2019s purpose and how did it contribute to the resolution?",
+          "skill": "Basic SQL",
+          "key_points": [
+            "Specified the SELECT statement and any filters or joins used",
+            "Showed how the query uncovered needed information or corrected data",
+            "Demonstrated validation of results before acting",
+            "Connected the query outcome to the case resolution"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Describe how you craft a written response to a complex technical issue in email or chat, ensuring the customer understands the steps they need to take.",
+          "skill": "Clear written communication",
+          "key_points": [
+            "Organized the message with a clear structure (greeting, issue recap, steps, closing)",
+            "Used plain language and avoided jargon",
+            "Provided step\u2011by\u2011step instructions with examples or screenshots",
+            "Included empathy and a prompt for confirmation or follow\u2011up"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Recall an instance where a customer was frustrated or angry. How did you manage the conversation, and what techniques did you use to de\u2011escalate and reach a satisfactory outcome?",
+          "skill": "Handling upset customers calmly",
+          "key_points": [
+            "Practiced active listening and repeated the customer's concerns",
+            "Expressed empathy and acknowledged the impact on the customer",
+            "Maintained a calm, steady tone and offered concrete next steps",
+            "Achieved de\u2011escalation and a positive resolution, possibly with follow\u2011up"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "You mentioned writing 40 help articles that reduced repeat tickets. Can you discuss your process for creating an article, from identifying the need to measuring its impact?",
+          "skill": "Writing help articles",
+          "key_points": [
+            "Identified a recurring issue through ticket data or feedback",
+            "Outlined the article with clear headings and concise language",
+            "Added screenshots or visual aids and ensured accuracy",
+            "Published, promoted within the support portal, and tracked metrics such as ticket volume reduction"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "very_short_texts",
+      "seconds": 1.94,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/5",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you describe a time when you diagnosed and resolved a complex Windows issue for a user, highlighting the steps you took and the outcome?",
+          "skill": "Windows",
+          "key_points": [
+            "Identified the symptoms and root cause using tools like Event Viewer or Device Manager",
+            "Applied a systematic troubleshooting process to fix the issue",
+            "Communicated the solution clearly to the user and documented the fix",
+            "Ensured the problem did not recur by applying patches or preventive measures"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Explain how you would troubleshoot a situation where a staff member cannot connect to the corporate network, and what checks you would perform first.",
+          "skill": "Networking Basics",
+          "key_points": [
+            "Verified physical connections and network cable integrity",
+            "Checked IP configuration and performed ping/DNS tests",
+            "Identified whether the issue is local, DHCP, or broader network problem",
+            "Escalated to network team if needed and documented findings"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Tell me about a recent incident where a printer problem impacted multiple users and how you resolved it.",
+          "skill": "Printers",
+          "key_points": [
+            "Recognized the error code or symptom affecting the fleet of printers",
+            "Diagnosed driver, network queue, or hardware issue",
+            "Implemented a fix such as reinstalling drivers, resetting the printer, or updating firmware",
+            "Communicated the resolution to affected staff and recorded the solution for future reference"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "How do you handle a frustrated employee who cannot access a critical application, and what steps do you take to de\u2011escalate the situation?",
+          "skill": "User Support & Communication",
+          "key_points": [
+            "Practiced active listening and expressed empathy for the user's frustration",
+            "Gathered essential information quickly while keeping the user informed",
+            "Provided a clear, step\u2011by\u2011step plan to restore access or offer a workaround",
+            "Followed up after resolution to confirm satisfaction and prevent recurrence"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Describe your experience managing Office 365 accounts during employee onboarding and how you ensure a smooth transition for new staff members.",
+          "skill": "Office 365 Administration",
+          "key_points": [
+            "Created user accounts and assigned appropriate licenses in the admin portal",
+            "Configured Outlook, Teams, and OneDrive settings for the new user",
+            "Provided brief training or resources on key Office 365 tools",
+            "Verified access, performed a test login, and documented the onboarding process"
+          ]
+        }
+      ]
+    }
+  ]
+}

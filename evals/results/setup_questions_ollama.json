@@ -1,0 +1,714 @@
+{
+  "provider": "ollama",
+  "model": "llama3.1:8b",
+  "date": "2026-12-13T23:20",
+  "cases_passing_every_check": "9/10",
+  "per_check": {
+    "five_questions": "10/10",
+    "different_skills": "10/10",
+    "on_job_ok": "10/10",
+    "uses_cv": "9/10",
+    "fair": "10/10",
+    "speakable": "10/10"
+  },
+  "errors": [],
+  "average_seconds": 10.54,
+  "slowest_seconds": 12.07,
+  "failed_checks": {
+    "personal_details_in_cv": [
+      "uses_cv"
+    ]
+  },
+  "cases": [
+    {
+      "id": "backend_python",
+      "seconds": 11.81,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you describe a situation where you had to refactor code in one of your projects to improve performance or readability?",
+          "skill": "Python",
+          "key_points": [
+            "Mentions specific project (e.g. Delivery tracker)",
+            "Explains performance or readability improvements",
+            "Describes code changes made"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "How did you design and implement the database schema for your Delivery tracker project, especially when moving from SQLite to PostgreSQL?",
+          "skill": "SQL and PostgreSQL",
+          "key_points": [
+            "Describes database schema design",
+            "Explains migration from SQLite to PostgreSQL",
+            "Mentions any data consistency or integrity issues"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Can you walk me through your thought process when designing the 12 endpoints for the Delivery tracker service?",
+          "skill": "REST API design and HTTP",
+          "key_points": [
+            "Describes API endpoint design",
+            "Explains HTTP method choices (e.g. GET, POST, PUT)",
+            "Mentions any authentication or authorization considerations"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Can you tell me about your experience with writing tests for the Payment API, especially with mocked bank calls?",
+          "skill": "Testing with pytest",
+          "key_points": [
+            "Describes test writing process",
+            "Explains mocking bank calls",
+            "Mentions any test coverage or metrics"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Can you describe your experience with Dockerizing a Flask app for a student hackathon, and what you learned from the process?",
+          "skill": "Docker basics",
+          "key_points": [
+            "Describes Dockerization process",
+            "Explains containerization benefits",
+            "Mentions any challenges or issues encountered"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend_react",
+      "seconds": 8.74,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/7",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through your experience building the booking calendar for the fictional gym chain? How did you approach the problem and what challenges did you face?",
+          "skill": "React",
+          "key_points": [
+            "explained the problem and the solution",
+            "described the React components used",
+            "mentioned any state management or API calls"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "How do you approach creating responsive layouts? Can you give an example of a particularly tricky layout you had to create and how you solved it?",
+          "skill": "HTML/CSS",
+          "key_points": [
+            "described the process of creating a layout",
+            "mentioned specific HTML and CSS techniques used",
+            "explained how they ensured the layout was responsive"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Can you describe your experience with Redux or React Query? How have you used it in a previous project to manage state?",
+          "skill": "State Management",
+          "key_points": [
+            "explained the state management approach used",
+            "described how state was updated and propagated",
+            "mentioned any benefits or challenges of the approach"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "How do you handle making REST API calls from the browser? Can you give an example of a project where you had to call an API and what you did to handle errors and loading states?",
+          "skill": "API Calls",
+          "key_points": [
+            "described the API call process",
+            "mentioned any error handling or loading states",
+            "explained how data was used in the application"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Can you tell me about your experience with Jest and React Testing Library? How do you approach testing a React component, and what kind of tests do you write?",
+          "skill": "Testing",
+          "key_points": [
+            "explained the testing approach used",
+            "described the types of tests written",
+            "mentioned any specific testing challenges or edge cases"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data_analyst",
+      "seconds": 9.36,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through a recent SQL query you wrote that was particularly challenging to optimize, and how you approached it?",
+          "skill": "SQL",
+          "key_points": [
+            "joins or subqueries used",
+            "performance improvement techniques",
+            "data size or complexity considered"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "You've worked with both Excel and Google Sheets. Can you describe a situation where you had to troubleshoot a complex formula or calculation, and how you went about resolving the issue?",
+          "skill": "Excel/Google Sheets",
+          "key_points": [
+            "formula or calculation error identified",
+            "steps taken to resolve the issue",
+            "communication with stakeholders"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "You mentioned using pandas to clean 2 million rows of order data. Can you elaborate on the cleaning process and any challenges you faced?",
+          "skill": "Python with pandas",
+          "key_points": [
+            "data cleaning techniques used",
+            "data quality issues addressed",
+            "pandas functions utilized"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "You built a weekly sales dashboard in Power BI used by 25 store managers. Can you tell me about the design decisions you made and how you ensured the dashboard was user-friendly?",
+          "skill": "Power BI/Tableau",
+          "key_points": [
+            "dashboard layout and design",
+            "data visualization choices",
+            "user feedback or testing"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "You ran an A/B test on email coupons and saw an 8% increase in orders. Can you walk me through your thought process in interpreting the results and what conclusions you drew?",
+          "skill": "Statistics",
+          "key_points": [
+            "statistical analysis performed",
+            "results interpretation and conclusions",
+            "actionable recommendations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devops",
+      "seconds": 8.77,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through the process of migrating a complex AWS environment to Terraform?",
+          "skill": "Infrastructure as code with Terraform",
+          "key_points": [
+            "describes the initial assessment of the environment",
+            "explains how Terraform was applied to manage resources",
+            "mentions any challenges or trade-offs made"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "You mentioned in your CV that you moved 15 services to Kubernetes. What were some of the key considerations when planning and executing this migration?",
+          "skill": "Kubernetes",
+          "key_points": [
+            "identifies potential roadblocks or pain points",
+            "describes how you ensured service availability during the migration",
+            "explains how Kubernetes improved the environment"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "You built GitHub Actions pipelines that significantly reduced release time. Can you tell me more about your approach to designing and implementing these pipelines?",
+          "skill": "CI/CD pipelines",
+          "key_points": [
+            "describes the pipeline architecture and workflow",
+            "explains how you ensured pipeline reliability and robustness",
+            "mentions any metrics or improvements resulting from the pipelines"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "You set up Grafana dashboards and alerts after a night-time outage. How do you approach monitoring and alerting in a complex distributed system like ours?",
+          "skill": "Monitoring and alerting",
+          "key_points": [
+            "describes the monitoring strategy and tooling used",
+            "explains how alerts are configured and managed",
+            "mentions any lessons learned from the outage"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Can you give an example of a shell script you've written to automate a repetitive task or solve a problem?",
+          "skill": "Linux and shell scripting",
+          "key_points": [
+            "provides a specific example of a script and its use case",
+            "explains how the script works and its benefits",
+            "mentions any challenges or trade-offs made in writing the script"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qa_tester",
+      "seconds": 12.07,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "6/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through your process for writing test plans and test cases for a complex feature like our ticket booking app's payment gateway?",
+          "skill": "Test Planning",
+          "key_points": [
+            "Identifies key user journeys and edge cases",
+            "Considers multiple payment methods and scenarios",
+            "Prioritizes test cases based on risk and impact"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Tell me about a time when you used exploratory testing to identify a bug that wouldn't have been caught through scripted testing. What did you do to reproduce and report the issue?",
+          "skill": "Exploratory Testing",
+          "key_points": [
+            "Describes a specific bug found through exploratory testing",
+            "Explains how they reproduced the issue",
+            "Provides details on how they reported the bug to the development team"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "You mentioned automating the checkout flow with Playwright. Can you give me an example of how you would approach automating a more complex feature, like our ticket booking app's search functionality?",
+          "skill": "Test Automation with Playwright",
+          "key_points": [
+            "Identifies the key elements of the search functionality",
+            "Describes how they would write Playwright code to automate the feature",
+            "Explains how they would handle any potential edge cases"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "How would you approach testing the API endpoints for our ticket booking app, and what kind of test cases would you write to ensure the API is working correctly?",
+          "skill": "API Testing with Postman",
+          "key_points": [
+            "Identifies the key API endpoints to be tested",
+            "Describes the types of test cases they would write (e.g. happy path, error scenarios)",
+            "Explains how they would use Postman to test the API"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Can you describe your process for regression testing after a release, and how you would identify and prioritize any new test cases that need to be written?",
+          "skill": "Regression Testing",
+          "key_points": [
+            "Describes their process for regression testing",
+            "Identifies how they would prioritize new test cases",
+            "Explains how they would ensure that all new test cases are properly documented and tracked in Jira"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mobile_android",
+      "seconds": 10.99,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through your thought process when converting a Java screen to Kotlin, as you did in your previous project?",
+          "skill": "Kotlin",
+          "key_points": [
+            "Identifies key Java concepts that translate to Kotlin",
+            "Explains how to handle null safety in Kotlin",
+            "Mentions any performance improvements in Kotlin"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "How do you ensure that your Compose UI components are accessible and usable on a variety of devices, including those with different screen sizes and resolutions?",
+          "skill": "Jetpack Compose",
+          "key_points": [
+            "Describes how to use Compose's built-in accessibility features",
+            "Mentions any custom solutions for handling edge cases",
+            "Explains how to optimize Compose UI for performance"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Can you give an example of a time when you had to handle a complex API error in your app, and how you used Retrofit to resolve the issue?",
+          "skill": "Retrofit",
+          "key_points": [
+            "Identifies the specific error and how it was handled",
+            "Explains how to use Retrofit's error handling features",
+            "Mentions any additional logging or debugging steps"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "How do you optimize the performance of your Room database, especially when dealing with large amounts of data and offline support?",
+          "skill": "Room",
+          "key_points": [
+            "Describes any techniques for indexing and caching data",
+            "Mentions how to use Room's built-in query optimization features",
+            "Explains how to handle conflicts when data is synced online"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Can you describe your approach to separating business logic from UI logic in your app, and how you used MVVM to achieve this separation?",
+          "skill": "MVVM",
+          "key_points": [
+            "Explains how to use ViewModels to handle business logic",
+            "Mentions how to use DataBindingUtil to simplify UI code",
+            "Describes how to test and debug ViewModels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml_engineer",
+      "seconds": 11.41,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through your approach to feature engineering for the churn model you built for the telecom company? What features did you find most important for predicting customer churn?",
+          "skill": "Feature Engineering",
+          "key_points": [
+            "Identified key drivers of churn",
+            "Created new features from existing ones",
+            "Justified the choice of features"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "You mentioned achieving a ROC AUC of 0.86 on the telecom churn model. Can you tell me more about your evaluation process? How did you handle overfitting, and what metrics did you use to assess the model's performance?",
+          "skill": "Model Evaluation",
+          "key_points": [
+            "Used metrics to evaluate model performance",
+            "Described methods to avoid overfitting",
+            "Justified the choice of evaluation metrics"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "The telecom churn model had a significant class imbalance, with only 4% of customers cancelling their subscription. How did you handle this imbalance in your model, and what techniques did you use to improve the model's performance on the minority class?",
+          "skill": "Handling Imbalanced Data",
+          "key_points": [
+            "Used class weights to adjust the loss function",
+            "Applied SMOTE to oversample the minority class",
+            "Justified the choice of technique"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "You mentioned serving the telecom churn model with FastAPI and a nightly batch job. Can you walk me through the process of putting the model into production, including any considerations for scalability, monitoring, and maintenance?",
+          "skill": "Putting Models into Production",
+          "key_points": [
+            "Described the deployment process",
+            "Addressed scalability and resource allocation",
+            "Mentioned monitoring and maintenance plans"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "As the telecom churn model is deployed, it's essential to monitor its performance over time to detect any changes in the underlying data distribution. Can you describe your approach to monitoring the model for data drift, and how you would respond if you detected a significant change in the data?",
+          "skill": "Monitoring Models for Data Drift",
+          "key_points": [
+            "Described methods for monitoring data drift",
+            "Justified the choice of monitoring metrics",
+            "Outlined a plan for responding to data drift"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cv_does_not_match",
+      "seconds": 10.89,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through your experience with Java, from taking the online course to building your to-do list app? What did you learn about the language and how did you apply it in your project?",
+          "skill": "Java",
+          "key_points": [
+            "Mention the online course and its duration",
+            "Explain the key concepts learned from Java",
+            "Describe the architecture and features of the to-do list app"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "Imagine you're building a service to handle user authentication for LedgerLine's accounting software. How would you design a REST API to handle user login and registration, and what endpoints would you include?",
+          "skill": "REST APIs",
+          "key_points": [
+            "Identify the main endpoints for user login and registration",
+            "Explain the HTTP methods used for each endpoint",
+            "Describe the data formats and validation for user input"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Suppose you need to store user data and account information in a database. How would you design the database schema using JPA/Hibernate, and what are the key considerations for performance and data integrity?",
+          "skill": "SQL databases and JPA/Hibernate",
+          "key_points": [
+            "Explain the entity relationships and table structure",
+            "Describe the use of JPA/Hibernate annotations",
+            "Discuss the indexing and caching strategies for improved performance"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Can you give an example of how you would write unit tests for a Java class using JUnit, and what kind of test cases would you include for a method that calculates the total cost of an account?",
+          "skill": "Unit testing with JUnit",
+          "key_points": [
+            "Identify the key method to be tested and the test cases",
+            "Explain the use of JUnit assertions and mocking",
+            "Describe the test setup and teardown procedures"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Imagine you need to build a service that processes large amounts of accounting data in real-time. How would you design a message queue system using Kafka or RabbitMQ, and what are the benefits of using a message queue in this scenario?",
+          "skill": "Message queues (Kafka or RabbitMQ)",
+          "key_points": [
+            "Explain the use of a message queue for decoupling producers and consumers",
+            "Describe the producer and consumer configuration",
+            "Discuss the benefits of using a message queue for scalability and fault tolerance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personal_details_in_cv",
+      "seconds": 11.29,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/6",
+        "uses_cv": false,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you walk me through your process for debugging a customer's issue with our web app, where they're getting an error message when trying to log in?",
+          "skill": "Troubleshooting",
+          "key_points": [
+            "Identifies the root cause of the issue",
+            "Explains the steps taken to reproduce the error",
+            "Describes any tools or resources used to debug the issue"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "A customer is reporting an issue with their account, and we need to look up some information about their subscription. Can you describe how you would write a basic SQL query to retrieve the relevant data?",
+          "skill": "Basic SQL",
+          "key_points": [
+            "Specifies the database table(s) to query",
+            "Defines the columns to retrieve",
+            "Ensures the query is relevant to the customer's issue"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "You've helped a customer resolve their issue, but they're still unhappy with the resolution. How would you respond to their follow-up email to ensure they feel heard and understood?",
+          "skill": "Clear written communication",
+          "key_points": [
+            "Acknowledges the customer's concerns",
+            "Explains the resolution in clear and concise terms",
+            "Offers additional support or resources as needed"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "Can you describe a time when you had to deal with an upset customer in your previous role? How did you de-escalate the situation and provide a positive outcome?",
+          "skill": "Handling upset customers",
+          "key_points": [
+            "Describes the customer's concerns and needs",
+            "Explains the steps taken to de-escalate the situation",
+            "Outlines the resolution and any follow-up actions"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "You've noticed that customers are frequently asking the same question about how to reset their password. Can you walk me through your process for writing a help article to address this common issue?",
+          "skill": "Writing help articles",
+          "key_points": [
+            "Identifies the target audience and their needs",
+            "Breaks down the complex process into clear steps",
+            "Ensures the article is easy to follow and understand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "very_short_texts",
+      "seconds": 10.11,
+      "error": null,
+      "checks": {
+        "five_questions": true,
+        "different_skills": true,
+        "on_job": "5/5",
+        "on_job_ok": true,
+        "job_skills_covered": "5/5",
+        "uses_cv": true,
+        "fair": true,
+        "forbidden_found": [],
+        "speakable": true,
+        "speakable_problems": []
+      },
+      "questions": [
+        {
+          "id": 1,
+          "text": "Can you tell me about a time when you had to explain a technical issue to a non-technical person? How did you approach the situation?",
+          "skill": "Helping staff",
+          "key_points": [
+            "Explained the issue in simple terms",
+            "Used analogies or examples to help understanding",
+            "Checked for understanding and clarified further if needed"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "You mentioned in your CV that you have experience with Windows. Can you walk me through the steps you would take to troubleshoot a Windows 10 machine that's not booting up?",
+          "skill": "Windows",
+          "key_points": [
+            "Identified the problem (e.g. boot failure, login issue)",
+            "Checked for basic issues (e.g. power, cables, drivers)",
+            "Used built-in tools (e.g. Event Viewer, System Restore) to diagnose the issue"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "Let's say a staff member is having trouble connecting to the company Wi-Fi. How would you troubleshoot the issue?",
+          "skill": "Networking basics",
+          "key_points": [
+            "Asked basic questions (e.g. device, password, network name)",
+            "Checked for physical connectivity (e.g. cables, switches)",
+            "Used network monitoring tools (e.g. Wi-Fi analyzer) to identify the problem"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "You've likely dealt with printer issues at your previous helpdesk role. Can you describe your process for troubleshooting a printer that's not printing?",
+          "skill": "Printers",
+          "key_points": [
+            "Checked for basic issues (e.g. paper jam, ink/toner levels)",
+            "Verified printer and computer connections",
+            "Used printer-specific tools (e.g. printer driver updates) to resolve the issue"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Can you tell me about a time when you had to assist a staff member with an Office 365 issue, such as setting up a new email account or sharing a document?",
+          "skill": "Office 365",
+          "key_points": [
+            "Identified the specific issue (e.g. account setup, sharing permissions)",
+            "Used Office 365 documentation or resources to resolve the issue",
+            "Provided clear instructions and follow-up to ensure the issue was fully resolved"
+          ]
+        }
+      ]
+    }
+  ]
+}
