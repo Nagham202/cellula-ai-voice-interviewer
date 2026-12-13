@@ -10,6 +10,7 @@ from faster_whisper import WhisperModel
 from faster_whisper.audio import decode_audio
 from faster_whisper.vad import get_speech_timestamps
 from groq import Groq
+from langsmith import traceable
 
 from app.config import settings
 from app.interview.settings import speech
@@ -37,6 +38,7 @@ def has_speech(audio_path):
     return len(get_speech_timestamps(audio)) > 0
 
 
+@traceable(run_type="tool", name="speech_to_text")
 def transcribe(audio_path, question=None):
     """Turn the candidate's recorded answer into text.
     The question is given as context, so technical words come out right."""

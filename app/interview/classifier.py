@@ -3,6 +3,7 @@ It only puts a label on the words. The Interviewer decides what to do with the l
 import logging
 from typing import Literal
 
+from langsmith import traceable
 from pydantic import BaseModel
 
 from app.llm import ask_llm_json
@@ -54,6 +55,7 @@ def ask_kind(said, question):
     return Kind.model_validate(reply).kind
 
 
+@traceable(name="classify")
 def classify(said, question):
     """Return the kind of what the candidate said, for example 'answer' or 'repeat'."""
     if not said.strip():

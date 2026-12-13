@@ -2,6 +2,7 @@
 a follow-up question, and help when the candidate does not understand a question."""
 import logging
 
+from langsmith import traceable
 from pydantic import BaseModel
 
 from app.llm import ask_llm_json
@@ -82,6 +83,7 @@ class Clarified(BaseModel):
     text: str
 
 
+@traceable(name="write_follow_up")
 def write_follow_up(question, answer, cv=""):
     """Return one follow-up question about the answer, or None if it is not needed.
     cv is the candidate's CV, so the follow-up can link the answer to their own experience."""
@@ -99,6 +101,7 @@ def write_follow_up(question, answer, cv=""):
     return text
 
 
+@traceable(name="explain")
 def explain(question, request, last_said):
     """Help the candidate understand the question, answering what they asked about it.
     Returns None if the LLM fails, so the question is simply asked again."""
