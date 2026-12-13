@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app import store
+from app import graph, store
 from app.config import settings
 from app.interview.session_store import load_session
 from app.interview.stt import FAKE_TEXT
@@ -116,6 +116,8 @@ def test_full_interview_in_fake_mode():
     assert saved.status == "done"
     assert [a.question_id for a in saved.answers] == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
     assert [a.follow_up for a in saved.answers] == [False, True] * 5
+    # the interview graph ran after the last reply, so every question has its audio
+    assert all(q.audio for q in saved.questions)
 
     # Only this stage's fields changed in the shared record
     before = record.model_dump()
@@ -137,5 +139,18 @@ def test_ending_early_saves_empty_answers_for_the_rest():
     assert saved.status == "done"
     assert [a.question_id for a in saved.answers] == [1, 2, 3, 4, 5]
     assert [a.text for a in saved.answers[1:]] == ["", "", "", ""]
+    assert all(q.audio for q in saved.questions)
     # nothing more can be sent after the end
     assert send_answer(answer_id="2").status_code == 409
+
+
+def test_a_failing_graph_does_not_break_the_end(monkeypatch):
+    def broken_graph(stage, interview_id):
+        raise RuntimeError("the graph broke")
+
+    monkeypatch.setattr(graph, "run_stage", broken_graph)
+    record = create_interview()
+    client.post(f"/interview/{TOKEN}/start")
+    assert client.post(f"/interview/{TOKEN}/end").status_code == 200
+    # the answers saved by the live interview are still there
+    assert store.get(record.id).status == "done"

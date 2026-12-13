@@ -10,10 +10,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from app import store
+from app import graph, store
 from app.config import settings
 from app.interview.classifier import classify
 from app.interview.interviewer import current_question, end_early, reply, start
@@ -57,6 +57,15 @@ def save_interview(interview):
         store.update_fields(interview["id"], changes)
     save_session(interview["id"], {"conversation": interview["conversation"],
                                    "progress": interview["progress"]})
+
+
+def finish_interview(interview_id):
+    """Run the interview graph, so the record is complete for the Review stage.
+    It runs after the last reply was sent, so the candidate never waits for it."""
+    try:
+        graph.run_stage("interview", interview_id)
+    except Exception:
+        logger.exception("The interview graph failed for interview %s", interview_id)
 
 
 def link_expired(interview):
@@ -121,7 +130,8 @@ def start_interview(token: str):
 
 
 @router.post("/{token}/turn")
-def take_turn(token: str, file: UploadFile, answer_id: str = Form(""), camera_covered: float = Form(0.0)):
+def take_turn(token: str, file: UploadFile, background_tasks: BackgroundTasks,
+              answer_id: str = Form(""), camera_covered: float = Form(0.0)):
     interview = load_interview(token)
 
     # The page sends an answer again when the internet cut before our reply arrived.
@@ -152,13 +162,16 @@ def take_turn(token: str, file: UploadFile, answer_id: str = Form(""), camera_co
         "Turn: speech to text %.1fs, classify %.1fs, reply %.1fs, text to speech %.1fs, total %.1fs",
         heard_at - begin, sorted_at - heard_at, replied_at - sorted_at, spoken_at - replied_at, spoken_at - begin,
     )
+    if interview["status"] == "done":
+        background_tasks.add_task(finish_interview, interview["id"])
     return response
 
 
 @router.post("/{token}/end")
-def end_interview(token: str):
+def end_interview(token: str, background_tasks: BackgroundTasks):
     interview = load_interview(token)
     if interview["status"] == "in_progress":
         end_early(interview)
         save_interview(interview)
+        background_tasks.add_task(finish_interview, interview["id"])
     return {"done": True}
