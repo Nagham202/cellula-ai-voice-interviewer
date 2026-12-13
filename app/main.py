@@ -13,6 +13,7 @@ from app.interview.routes import router as interview_router
 from app.llm import LLMError, LLMUnavailableError
 from app.review.routes import router as review_router
 from app.setup.routes import router as setup_router
+from app.tunnel import allowed_through_tunnel, came_through_tunnel
 
 logging.basicConfig(
     level=settings.log_level,
@@ -21,6 +22,15 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 app = FastAPI(title="AI Voice Interviewer")
+
+
+@app.middleware("http")
+async def recruiter_pages_stay_local(request: Request, call_next):
+    # the recruiter pages have no login, so through the tunnel only the candidate's parts work
+    if came_through_tunnel(request.headers) and not allowed_through_tunnel(request.url.path):
+        return JSONResponse(status_code=403, content={"detail": "Not available from outside."})
+    return await call_next(request)
+
 
 app.include_router(setup_router)
 app.include_router(interview_router)
