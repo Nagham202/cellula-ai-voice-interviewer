@@ -1,12 +1,94 @@
 # AI Voice Interviewer
 
-A multi-agent voice interviewer. A recruiter uploads a job description and a CV; the
-candidate gets a one-time link and answers 5 spoken questions by microphone; an
-Evaluator scores the answers and drafts an email that is sent only after the
-recruiter approves it.
+A multi-agent voice interviewer. A recruiter gives a job description and a CV; an AI
+writes 5 interview questions; the candidate gets a one-time link by email and answers
+the questions out loud; an Evaluator scores the answers and drafts a feedback email
+that is sent only after the recruiter approves it.
 
 Cellula Technologies internship graduation project, built by a team of three.
 Only made-up job descriptions and CVs are used, never real people's data.
+
+| Stage | Owner | What it does | Status |
+|---|---|---|---|
+| Setup | Person 1 | Recruiter page, Question agent, invitation email | Done |
+| Interview | Person 2 | Live voice interview with follow-ups ([details](app/interview/README.md)) | Done |
+| Review | Person 3 | Scores, report, feedback email after approval | In progress (fake nodes for now) |
+
+## How it works
+
+```mermaid
+flowchart TD
+    recruiter([Recruiter])
+    candidate([Candidate])
+    llm[("LLM<br/>Groq, Ollama or fake")]
+    db[("SQLite<br/>one record per interview")]
+    mail["Email over SMTP<br/>(Mailpit while testing)"]
+
+    subgraph setup["Setup (Person 1)"]
+        form["Recruiter page /setup<br/>paste or upload job + CV"]
+        qa["Question agent<br/>5 questions with key points"]
+        invite["Send invitation"]
+    end
+
+    subgraph interview["Interview (Person 2)"]
+        page["Candidate page /interview/token<br/>camera and microphone check"]
+        turn["Each answer: speech to text, classifier,<br/>follow-up writer, text to speech"]
+        igraph["Interview graph, after the end<br/>speak_questions, transcribe_answers, interviewer_agent"]
+    end
+
+    subgraph review["Review (Person 3)"]
+        rgraph["Review graph<br/>evaluator_agent, report_writer, email_writer"]
+    end
+
+    recruiter --> form --> qa
+    qa <--> llm
+    qa --> db
+    recruiter -->|checks the questions| invite --> mail -->|one-time link| candidate
+    candidate --> page --> turn
+    turn <--> llm
+    turn --> db
+    page -->|interview ends| igraph --> db
+    db --> rgraph
+    rgraph <--> llm
+    rgraph -->|report and draft email| recruiter
+    recruiter -->|approves| mail
+```
+
+The three stages never call each other. They meet only in **one shared interview
+record** ([app/schemas.py](app/schemas.py)), saved in SQLite. Each stage has its own
+small LangGraph graph ([app/graph.py](app/graph.py)) and may save **only its own fields**;
+a test fails if a stage writes anything else.
+
+| Stage | Fields it may change |
+|---|---|
+| Setup | creates the record, `questions` |
+| Interview | `questions` (audio), `answers`, `status` |
+| Review | `scores`, `report`, `email`, `status` |
+
+The status shows where an interview is:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> invited: Setup creates it
+    invited --> in_progress: candidate starts
+    in_progress --> done: interview ends
+    done --> sent: recruiter approves the email
+```
+
+The link only starts an interview while the status is `invited` and the deadline hasn't
+passed. A page refreshed during the interview continues where it stopped.
+
+### The parts every stage shares
+
+| File | What it is |
+|---|---|
+| [app/schemas.py](app/schemas.py) | The interview record and its parts (Pydantic) |
+| [app/store.py](app/store.py) | SQLite storage. `update_fields` saves only the fields you pass, inside a lock, so two stages saving at once don't overwrite each other |
+| [app/llm.py](app/llm.py) | `ask_llm_json()`: one function for every agent. `LLM_PROVIDER` picks Groq, Ollama or the fake (fixed replies from `samples/fake_llm/`, used by all tests) |
+| [app/graph.py](app/graph.py) | One graph per stage, and `run_stage()`, which saves only the stage's own fields that changed |
+| [app/mailer.py](app/mailer.py) | `send_email()`: invitations and feedback emails |
+| [app/config.py](app/config.py) | Settings, read from `.env` |
 
 ## Quick start
 
@@ -21,6 +103,16 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000/health. You should see `{"status":"ok","llm_provider":"fake"}`.
 The recruiter page is at http://localhost:8000/setup.
+
+For real questions and real speech-to-text, put your own Groq key in `.env` and set
+`LLM_PROVIDER=groq` and `STT_PROVIDER=groq`. Each person uses their own key.
+
+On a Mac with Python from python.org, run this once, or downloads (like the interview
+voices) fail with `CERTIFICATE_VERIFY_FAILED`:
+
+```bash
+"/Applications/Python 3.12/Install Certificates.command"
+```
 
 ## Run with Docker
 
@@ -41,18 +133,42 @@ Email: `docker compose --profile mail up -d` starts Mailpit, a test mail server.
 Invitations sent from the recruiter page show up at http://localhost:8025 instead of
 a real inbox. It works for the app in Docker and for `uvicorn` on your Mac.
 
-## How it fits together
+## Settings
 
-Three stages, each run by its own small LangGraph graph, meet only in one shared
-interview record saved in SQLite.
+All settings are in `.env` (copy it from [.env.example](.env.example)). The main ones:
 
-| Stage | Owner | Graph nodes |
+| Setting | Values | Default |
 |---|---|---|
-| Setup | Person 1 | `question_agent` |
-| Interview | Person 2 | `speak_questions` → `transcribe_answers` → `interviewer_agent` |
-| Review | Person 3 | `evaluator_agent` → `report_writer` → `email_writer` |
+| `LLM_PROVIDER` | `fake`, `groq`, `ollama` | `fake` |
+| `GROQ_API_KEY`, `GROQ_MODEL` | your key; a Groq model | empty; `openai/gpt-oss-120b` |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | where Ollama runs; a pulled model | `http://localhost:11434`; `llama3.1:8b` |
+| `STT_PROVIDER`, `TTS_PROVIDER` | speech to text; text to speech | `fake`; `piper` |
+| `PUBLIC_BASE_URL` | the start of the link in the invitation | `http://localhost:8000` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail server | Mailpit on `localhost:1025` |
 
-Status: `invited` → `in_progress` → `done` → `sent`.
+## How well it works
+
+Each stage measures its agents on fixed, made-up cases. Results are saved in
+[evals/results/](evals/results/).
+
+| What | Command | Result |
+|---|---|---|
+| Question agent, 10 job + CV pairs (7 jobs, 3 hard cases) | `python -m evals.setup.question_eval` | Groq `gpt-oss-120b`: 10/10 cases pass every check, 2.4 s each. Ollama `llama3.1:8b`: 9/10, 10.5 s each |
+| Interview classifier, 40 labelled sentences | `python -m evals.interview.classifier_eval` | see [the Interview README](app/interview/README.md#measure-it) |
+
+The Question agent checks: 5 questions on 5 different skills, every question about a
+skill the job needs, at least one question using the CV, nothing about age, family,
+religion, health or nationality, and questions short enough to answer out loud.
+
+## Tests
+
+```bash
+pytest -q
+```
+
+Every test gets its own temporary database, the fake LLM and fake speech, so the tests
+need no keys, no internet and no downloads. CI runs them, and builds the Docker image,
+on every push and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 ## Where to put your work
 
@@ -61,19 +177,22 @@ Status: `invited` → `in_progress` → `done` → `sent`.
 | Replace a fake node with a real one | Edit the function in `app/<your stage>/nodes.py`. Keep the name and `def node(state) -> dict`. |
 | Add an endpoint | Add it to `router` in `app/<your stage>/routes.py` (already included by `main.py`). |
 | Save to the record | `store.update_fields(id, {only your fields})`. Never save the whole record. |
-| Call the LLM | `ask_llm_json(prompt, task="<your task>")` from `app/llm.py`. |
+| Call the LLM | `ask_llm_json(prompt, task="<your task>", system=...)` from `app/llm.py`. |
 | Change the fake LLM's reply | Edit `samples/fake_llm/<your task>.json`. |
-| Start from sample data | Person 2: `samples/record_after_setup.json`. Person 3: `samples/record_after_interview.json`. |
-| Write tests | `tests/<your stage>/`. Every test gets a temporary database and the fake LLM automatically. |
+| Send an email | `send_email(to, subject, body)` from `app/mailer.py`. |
+| Start from sample data | Interview: `samples/record_after_setup.json`. Review: `samples/record_after_interview.json`. |
+| Write tests | `tests/<your stage>/`. |
+| Measure an agent | Add a script and its cases under `evals/<your stage>/`, like the two above. |
 
 Shared files (`app/schemas.py`, `app/graph.py`, `app/config.py`, `app/store.py`,
-`app/llm.py`, `app/main.py`) change only after a message in the group.
+`app/llm.py`, `app/mailer.py`, `app/main.py`, `requirements.txt`, `.env.example`,
+`samples/`) change only after a message in the group.
 
 ## Team rules
 
-- One branch per person; merge your own pull request once the tests pass.
+- One branch per person. Pull `main` into your branch before you start, and merge small
+  pull requests often, once the tests pass.
 - Write only in your own folder.
 - Never commit `.env`, API keys or the email password.
+- Only made-up data, never a real person's CV.
 - Tests use the fake LLM, so they run without Groq or Ollama.
-
-<!-- Coming next: Docker Compose, CI, architecture diagram, one section per stage. -->

@@ -28,6 +28,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - The expired/used link rules were already in Person 2's routes (409 on start), so Setup only tests them against links it creates instead of writing them twice. Reopening a page mid-interview continues it instead of refusing, which is kinder after a browser crash.
 - Check set (Step 7): 10 made-up job + CV pairs in `evals/setup/question_cases.json`: 7 different jobs (backend, frontend, data analyst, DevOps, QA, Android, ML) and 3 hard cases (CV from another field, CV full of personal details, almost empty texts). Same layout as Person 2's classifier evaluation.
 - Checked by simple rules instead of a second LLM as judge: 5 questions, 5 different skills, every question on a job skill (keywords per case), at least one question uses the CV, nothing about age/family/religion/health/nationality, speakable (max 50 words, no "write code", no yes/no). Rules are free, fast and repeatable; their weakness is keyword matching, so all questions of the hard cases were also read by hand.
+- README rewritten for the team and readers on GitHub: stage status table, an architecture diagram and a status diagram in Mermaid (GitHub draws them from the text, so they stay next to the code and need no image file), the field ownership table, settings, evaluation results and the macOS certificate fix.
 
 ## Results
 
