@@ -251,3 +251,10 @@ a.table-row:hover { background: var(--surface-2); }
   .cell-job, .cell-deadline { grid-column: 1; }
   .table-row > span:last-child { grid-column: 2; grid-row: 1; }
 }
+
+/* Closing an unfinished interview */
+.close-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  margin-bottom: 20px; border-color: rgba(255, 196, 107, 0.35); background: rgba(255, 196, 107, 0.06);
+}
+.close-card h2 { color: #FFD08A; margin-bottom: 4px; }
