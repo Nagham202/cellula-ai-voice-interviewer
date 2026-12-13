@@ -15,3 +15,5 @@ faster-whisper==1.2.1
 # faster-whisper reads audio with av; av 19 removed an option it uses
 av==18.1.1
 groq==1.7.0
+# Interview stage (Person 2): tracing, already installed with langgraph, written here because we import it
+langsmith==0.16.12

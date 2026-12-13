@@ -3,6 +3,7 @@ It only puts a label on the words. The Interviewer decides what to do with the l
 import logging
 from typing import Literal
 
+from langsmith import traceable
 from pydantic import BaseModel
 
 from app.llm import ask_llm_json
@@ -46,14 +47,21 @@ class Kind(BaseModel):
     kind: Literal["answer", "dont_know", "repeat", "clarify", "hint", "score", "go_back", "off_topic"]
 
 
+def ask_kind(said, question):
+    """Ask the LLM for the kind. Raises an error if the LLM fails or replies with something unusable.
+    The evaluation calls this directly, so a failure is counted as a failure, not as an answer."""
+    reply = ask_llm_json(PROMPT.format(question=question, said=said), task="classify", system=RULES)
+    # The reply must be one of the kinds above, or it is not used
+    return Kind.model_validate(reply).kind
+
+
+@traceable(name="classify")
 def classify(said, question):
     """Return the kind of what the candidate said, for example 'answer' or 'repeat'."""
     if not said.strip():
         return "silence"
     try:
-        reply = ask_llm_json(PROMPT.format(question=question, said=said), task="classify", system=RULES)
-        # The reply must be one of the kinds above, or it is not used
-        return Kind.model_validate(reply).kind
+        return ask_kind(said, question)
     except Exception as error:
         # If the LLM is down or replies badly, count it as an answer,
         # so the interview keeps going and nothing the candidate said is lost.

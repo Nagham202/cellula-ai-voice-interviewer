@@ -8,6 +8,7 @@ import wave
 from functools import cache
 from pathlib import Path
 
+from langsmith import traceable
 from piper_tts import PiperVoice
 from piper_tts.config import SynthesisConfig
 from piper_tts.download_voices import download_voice
@@ -48,6 +49,7 @@ def load_voice(voice):
     return PiperVoice.load(model_file)
 
 
+@traceable(run_type="tool", name="text_to_speech")
 def speak(text, voice="female"):
     """Turn text into a wav file and return its path, like media/tts/1a2b3c4d5e6f7a8b.wav.
     The same text, voice and speed reuse the file that was made before."""

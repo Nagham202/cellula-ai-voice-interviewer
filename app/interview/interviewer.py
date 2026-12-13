@@ -108,10 +108,11 @@ def next_step(record, kind, prefix=""):
 
 
 def pick_follow_up(record):
-    """Ask the LLM if the last answer needs one follow-up, and get its words."""
+    """Ask the LLM if the last answer needs one follow-up, and get its words.
+    It also sees the CV, so it can ask about the candidate's own experience."""
     question = record["questions"][record["progress"]["index"]]["text"]
     answer = record["answers"][-1]["text"]
-    return write_follow_up(question, answer)
+    return write_follow_up(question, answer, record["cv_text"])
 
 
 def current_question(record):
