@@ -1,6 +1,7 @@
 import pytest
 
 from app.config import settings
+from app.interview.settings import speech
 
 
 @pytest.fixture(autouse=True)
@@ -9,3 +10,6 @@ def temp_storage(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "db_path", str(tmp_path / "test.db"))
     monkeypatch.setattr(settings, "media_dir", str(tmp_path / "media"))
     monkeypatch.setattr(settings, "llm_provider", "fake")
+    # and fake speech, so no test downloads voices or calls Groq
+    monkeypatch.setattr(speech, "stt_provider", "fake")
+    monkeypatch.setattr(speech, "tts_provider", "fake")
