@@ -1,58 +1,106 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New interview</title>
-  <link rel="stylesheet" href="/static/setup/style.css">
-</head>
-<body>
-  <main>
-    <h1>New interview</h1>
+{% extends "setup/base.html" %}
+{% block title %}New interview{% endblock %}
 
-    {% if error %}
-      <p class="error">{{ error }}</p>
-    {% endif %}
+{% macro document_card(number, title, field, text, placeholder) %}
+  <section class="card doc" data-doc>
+    <div class="card-head">
+      <span class="step">{{ number }}</span>
+      <h2>{{ title }}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab is-on" data-tab="paste" role="tab">Paste</button>
+        <button type="button" class="tab" data-tab="upload" role="tab">Upload</button>
+      </div>
+    </div>
+    <div class="panel" data-panel="paste">
+      <textarea name="{{ field }}_text" rows="10" placeholder="{{ placeholder }}">{{ text or '' }}</textarea>
+    </div>
+    <div class="panel" data-panel="upload">
+      <label class="drop">
+        <input type="file" name="{{ field }}_file" accept=".pdf,.txt">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="drop-text">Drop a file here or <u>browse</u></span>
+        <span class="drop-hint">PDF or TXT, up to 2 MB</span>
+      </label>
+    </div>
+  </section>
+{% endmacro %}
 
-    <form method="post" action="/setup/interviews" enctype="multipart/form-data">
-      <fieldset>
-        <legend>Candidate</legend>
-        <label>Name
-          <input name="candidate_name" required value="{{ form.candidate_name or '' }}">
+{% block content %}
+  <p class="eyebrow">New interview</p>
+  <h1>Create an interview</h1>
+  <p class="lead">Add the candidate, the job description and their CV. The AI writes 5 questions
+    for you to check before anything is sent.</p>
+
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+  <form id="new-interview" method="post" action="/setup/interviews" enctype="multipart/form-data">
+    <section class="card">
+      <div class="card-head">
+        <span class="step">1</span>
+        <h2>Candidate</h2>
+      </div>
+      <div class="grid">
+        <label class="field">
+          <span>Full name</span>
+          <input name="candidate_name" required autocomplete="off" value="{{ form.candidate_name or '' }}">
         </label>
-        <label>Email
-          <input name="candidate_email" type="email" required value="{{ form.candidate_email or '' }}">
+        <label class="field">
+          <span>Email</span>
+          <input name="candidate_email" type="email" required autocomplete="off" value="{{ form.candidate_email or '' }}">
         </label>
-        <label>Interviewer voice
-          <select name="voice">
-            <option value="female" {% if form.voice == 'female' %}selected{% endif %}>Female</option>
-            <option value="male" {% if form.voice == 'male' %}selected{% endif %}>Male</option>
-          </select>
-        </label>
-        <label>Deadline
+        <div class="field">
+          <span>Interviewer voice</span>
+          <div class="segmented">
+            <label><input type="radio" name="voice" value="female" {% if form.voice != 'male' %}checked{% endif %}><span>Female</span></label>
+            <label><input type="radio" name="voice" value="male" {% if form.voice == 'male' %}checked{% endif %}><span>Male</span></label>
+          </div>
+        </div>
+        <label class="field">
+          <span>Deadline</span>
           <input name="deadline" type="datetime-local" required value="{{ form.deadline or '' }}">
         </label>
-      </fieldset>
+      </div>
+    </section>
 
-      <fieldset>
-        <legend>Job description</legend>
-        <textarea name="job_text" rows="8" placeholder="Paste the job description...">{{ form.job_text or '' }}</textarea>
-        <label>or upload a PDF / TXT (max 2 MB)
-          <input name="job_file" type="file" accept=".pdf,.txt">
-        </label>
-      </fieldset>
+    <div class="docs">
+      {{ document_card(2, "Job description", "job", form.job_text, "Paste the job description...") }}
+      {{ document_card(3, "CV", "cv", form.cv_text, "Paste the candidate's CV...") }}
+    </div>
 
-      <fieldset>
-        <legend>CV</legend>
-        <textarea name="cv_text" rows="8" placeholder="Paste the CV...">{{ form.cv_text or '' }}</textarea>
-        <label>or upload a PDF / TXT (max 2 MB)
-          <input name="cv_file" type="file" accept=".pdf,.txt">
-        </label>
-      </fieldset>
+    <div class="actions">
+      <p class="hint">Takes a few seconds. Nothing is sent to the candidate yet.</p>
+      <button type="submit" class="primary" id="create">
+        <span class="label">Generate questions</span>
+        <span class="busy">Writing questions…</span>
+      </button>
+    </div>
+  </form>
+{% endblock %}
 
-      <p class="note">Use made-up job descriptions and CVs only.</p>
-      <button type="submit">Create interview and generate questions</button>
-    </form>
-  </main>
-</body>
-</html>
+{% block scripts %}
+<script>
+  // Paste / Upload tabs. Without JavaScript both parts simply show.
+  document.querySelectorAll("[data-doc]").forEach((card) => {
+    card.classList.add("has-tabs");
+    const file = card.querySelector("input[type=file]");
+    const show = (name) => {
+      card.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-on", t.dataset.tab === name));
+      card.querySelectorAll(".panel").forEach((p) => (p.hidden = p.dataset.panel !== name));
+    };
+    card.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(t.dataset.tab)));
+    file.addEventListener("change", () => {
+      const name = file.files[0] ? file.files[0].name : null;
+      card.querySelector(".drop-text").textContent = name || "Drop a file here or browse";
+      card.querySelector(".drop").classList.toggle("has-file", Boolean(name));
+    });
+    show("paste");
+  });
+
+  // the AI takes a few seconds, so show that it's working and stop double clicks
+  document.getElementById("new-interview").addEventListener("submit", () => {
+    const button = document.getElementById("create");
+    button.disabled = true;
+    button.classList.add("is-busy");
+  });
+</script>
+{% endblock %}
