@@ -14,6 +14,14 @@ Only made-up job descriptions and CVs are used, never real people's data.
 | Interview | Person 2 | Live voice interview with follow-ups ([details](app/interview/README.md)) | Done |
 | Review | Person 3 | Scores, report, PDF, feedback email after approval ([details](app/review/README.md)) | Done |
 
+## Screenshots
+
+### New Interview
+![New Interview](screenshots/new-interview.png)
+
+### Review Page
+![Review Page](screenshots/review.png)
+
 ## How it works
 
 ```mermaid
