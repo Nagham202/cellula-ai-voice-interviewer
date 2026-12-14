@@ -229,7 +229,9 @@ async function startInterview() {
     // No reply at all: no internet, or the server is off. response stays null.
   }
   if (!response || !response.ok) {
-    showStartProblem(response);
+    // The server's reply says why, for example "The interview link has expired"
+    const detail = response ? await response.json().then((data) => data.detail).catch(() => "") : "";
+    showStartProblem(response, detail);
     return;
   }
 
@@ -243,10 +245,13 @@ async function startInterview() {
 }
 
 // Say why the interview did not start. Only a connection problem is fixed by trying again.
-function showStartProblem(response) {
+function showStartProblem(response, detail) {
   startButton.textContent = "Start interview";
   if (response && response.status === 404) {
     startError.textContent = "We could not find this interview. Open the full link from your email again.";
+  } else if (response && response.status === 409 && String(detail).includes("expired")) {
+    // 409 means the interview can't start: either its time is over, or it already ended
+    startError.textContent = "This interview link has expired. Please contact the hiring team if you still want to interview.";
   } else if (response && response.status === 409) {
     startError.textContent = "This interview has already ended. You can close this page.";
   } else {
@@ -346,7 +351,9 @@ function sendAnswer() {
 async function sendTurn() {
   setState("thinking");
   const form = new FormData();
-  form.append("file", lastAnswer, "answer.webm");
+  // Chrome records webm and Safari records mp4, so the file name says which one it really is
+  const extension = lastAnswer.type.includes("mp4") ? ".mp4" : ".webm";
+  form.append("file", lastAnswer, "answer" + extension);
   form.append("answer_id", answerId);
   form.append("camera_covered", cameraCovered);
   const request = fetch(`/interview/${interviewId}/turn`, { method: "POST", body: form });
