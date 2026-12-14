@@ -4,7 +4,9 @@ services:
     image: ai-interviewer:dev
     ports:
       - "8000:8000"
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
       # Ollama running natively on the Mac (fast, uses the GPU).
       # With the ollama profile below, use http://ollama:11434 instead.

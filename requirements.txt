@@ -17,3 +17,4 @@ av==18.1.1
 groq==1.7.0
 # Interview stage (Person 2): tracing, already installed with langgraph, written here because we import it
 langsmith==0.16.12
+reportlab==4.4.10

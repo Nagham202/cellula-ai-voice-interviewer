@@ -1,0 +1,124 @@
+{% extends "setup/base.html" %}
+{% block title %}Review {{ record.id }}{% endblock %}
+
+{% block content %}
+  <p class="eyebrow">Candidate review</p>
+  <h1>{{ record.candidate_name }}</h1>
+  <p class="lead">Review the scores, edit the report email, and approve it before sending.</p>
+
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  {% if generated %}<div class="alert alert-ok" role="status">Review generated.</div>{% endif %}
+  {% if saved %}<div class="alert alert-ok" role="status">Email draft saved.</div>{% endif %}
+  {% if approved %}<div class="alert alert-ok" role="status">Email approved. Sending is now enabled.</div>{% endif %}
+  {% if sent %}<div class="alert alert-ok" role="status">Email sent to {{ record.candidate_email }}.</div>{% endif %}
+
+  <div class="review-actions">
+    <form method="post" action="/setup/interviews/{{ record.id }}/review/generate">
+      <button type="submit" class="secondary">{{ "Regenerate review" if record.report or record.scores else "Generate review" }}</button>
+    </form>
+    {% if record.report or record.scores %}
+      <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review/pdf">Download PDF</a>
+    {% endif %}
+  </div>
+
+  <section class="review-grid">
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">Scores</h2>
+      </div>
+      {% if record.scores %}
+        {% for score in record.scores %}
+          {% set question = record.questions | selectattr("id", "equalto", score.question_id) | first %}
+          <article class="score-card">
+            <div class="score-head">
+              <span class="tag">Question {{ score.question_id }}</span>
+              <strong>{{ score.score }}/5</strong>
+            </div>
+            {% if question %}
+              <p class="q-text">{{ question.text }}</p>
+              {% set entries = record.answers | selectattr("question_id", "equalto", score.question_id) | list %}
+              {% if entries %}
+                <details>
+                  <summary>Candidate answers</summary>
+                  {% for answer in entries %}
+                    <p class="answer-text">{{ answer.text or "[No answer provided]" }}</p>
+                  {% endfor %}
+                </details>
+              {% endif %}
+            {% endif %}
+            <p class="hint">{{ score.reason }}</p>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="hint">Generate the review to score the interview answers.</p>
+      {% endif %}
+    </div>
+
+    <aside class="card report-card">
+      <h2 class="section-title">Report</h2>
+      {% if record.report %}
+        <form method="post" action="/setup/interviews/{{ record.id }}/review/report">
+          <label class="field">
+            <span>Strengths (one per line)</span>
+            <textarea name="strengths" rows="5">{% for item in record.report.strengths %}{{ item }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+          </label>
+          <label class="field">
+            <span>Weak points (one per line)</span>
+            <textarea name="weak_points" rows="5">{% for item in record.report.weak_points %}{{ item }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+          </label>
+          <label class="field">
+            <span>Recommendation</span>
+            <select name="suggestion">
+              <option value="next round" {% if record.report.suggestion == "next round" %}selected{% endif %}>Next round</option>
+              <option value="reject" {% if record.report.suggestion == "reject" %}selected{% endif %}>Reject</option>
+            </select>
+          </label>
+          <button type="submit" class="secondary">Save report</button>
+        </form>
+      {% else %}
+        <p class="hint">No report generated yet.</p>
+      {% endif %}
+    </aside>
+  </section>
+
+  <section class="card email-card">
+    <h2>Email draft</h2>
+    {% if record.email %}
+      <form method="post" action="/setup/interviews/{{ record.id }}/review/email">
+        <label class="field">
+          <span>Subject</span>
+          <input name="subject" maxlength="200" required value="{{ record.email.subject }}"
+                 {% if record.email.status == "sent" %}readonly{% endif %}>
+        </label>
+        <label class="field">
+          <span>Body</span>
+          <textarea name="body" rows="12" required
+                    {% if record.email.status == "sent" %}readonly{% endif %}>{{ record.email.body }}</textarea>
+        </label>
+        {% if record.email.status != "sent" %}
+          <div class="actions">
+            <button type="submit" class="secondary">Save draft</button>
+          </div>
+        {% endif %}
+      </form>
+
+      <div class="email-status">
+        <span class="tag">{{ record.email.status }}</span>
+        {% if record.email.status == "draft" %}
+          <form method="post" action="/setup/interviews/{{ record.id }}/review/approve">
+            <button type="submit" class="primary">Approve email</button>
+          </form>
+        {% elif record.email.status == "approved" %}
+          <form method="post" action="/setup/interviews/{{ record.id }}/review/send"
+                onsubmit="return confirm('Send this email to {{ record.candidate_email | e }}?')">
+            <button type="submit" class="primary">Send approved email</button>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="hint">Generate the review to create the draft email.</p>
+    {% endif %}
+  </section>
+
+  <p class="back"><a href="/setup/interviews/{{ record.id }}">← Interview</a></p>
+{% endblock %}

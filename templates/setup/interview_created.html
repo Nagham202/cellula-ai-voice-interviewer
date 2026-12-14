@@ -29,6 +29,12 @@
     </section>
   {% endif %}
 
+  {% if record.status in ["done", "sent"] %}
+    <div class="review-link-row">
+      <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review">Open review</a>
+    </div>
+  {% endif %}
+
   <div class="overview">
     <section class="card summary">
       <dl>
