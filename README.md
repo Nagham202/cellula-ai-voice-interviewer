@@ -12,7 +12,7 @@ Only made-up job descriptions and CVs are used, never real people's data.
 |---|---|---|---|
 | Setup | Person 1 | Recruiter pages, Question agent, invitation email ([details](app/setup/README.md)) | Done |
 | Interview | Person 2 | Live voice interview with follow-ups ([details](app/interview/README.md)) | Done |
-| Review | Person 3 | Scores, report, feedback email after approval | In progress (fake nodes for now) |
+| Review | Person 3 | Scores, report, PDF, feedback email after approval ([details](app/review/README.md)) | Done |
 
 ## How it works
 
@@ -180,6 +180,7 @@ Each stage measures its agents on fixed, made-up cases. Results are saved in
 |---|---|---|
 | Question agent, 10 job + CV pairs (7 jobs, 3 hard cases) | `python -m evals.setup.question_eval` | Groq `gpt-oss-120b`: 10/10 cases pass every check, 2.4 s each. Ollama `llama3.1:8b`: 9/10, 10.5 s each |
 | Interview classifier, 40 labelled sentences | `python -m evals.interview.classifier_eval` | see [the Interview README](app/interview/README.md#measure-it) |
+| Review evaluator, 30 labelled answers | `python -m evals.review.evaluator_eval` | Dataset complete; live Groq and Ollama results require provider credentials/services |
 
 The Question agent checks: 5 questions on 5 different skills, every question about a
 skill the job needs, at least one question using the CV, nothing about age, family,
@@ -190,6 +191,10 @@ religion, health or nationality, and questions short enough to answer out loud.
 ```bash
 pytest -q
 ```
+
+The complete suite currently has 271 passing tests. Docker smoke tests require a
+running Docker Desktop/Linux engine. The repository does not require `.env` for
+tests or for the fake-provider default mode.
 
 Every test gets its own temporary database, the fake LLM and fake speech, so the tests
 need no keys, no internet and no downloads. CI runs them, and builds the Docker image,
