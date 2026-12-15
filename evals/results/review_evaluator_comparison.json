@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-15T00:23",
+  "dataset_size": 30,
+  "groq": {
+    "status": "not_run",
+    "reason": "No GROQ_API_KEY is configured in .env or environment variables.",
+    "model": "openai/gpt-oss-120b"
+  },
+  "ollama": {
+    "status": "not_run",
+    "reason": "Ollama refused a local connection at localhost:11434, and the Docker Desktop Linux engine is not running.",
+    "model": "llama3.1:8b"
+  },
+  "fake_baseline": {
+    "status": "completed",
+    "exact_accuracy": "7/30",
+    "exact_accuracy_rate": 0.233,
+    "within_one_accuracy": "19/30",
+    "within_one_accuracy_rate": 0.633,
+    "mean_absolute_error": 1.3,
+    "note": "Wiring-only result. The fixed fake reply always scores 4 and is not a real provider result."
+  }
+}

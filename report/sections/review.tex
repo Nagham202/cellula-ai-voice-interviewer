@@ -1,0 +1,123 @@
+\section{Review Stage}
+\label{sec:review}
+
+\subsection{Purpose and scope}
+
+The Review stage evaluates a completed candidate interview after the Setup and
+Interview stages have produced the question list and candidate answers. It does not
+control the interview conversation or modify the job description. Its purpose is to
+transform the evidence into three outputs: numerical scores, an internal written
+report, and a candidate email draft.
+
+The three stages meet through the shared \texttt{InterviewRecord}. Review may change
+only \texttt{scores}, \texttt{report}, \texttt{email}, and \texttt{status}. This
+ownership boundary prevents review operations from overwriting setup or interview
+data.
+
+\subsection{Review architecture}
+
+The Review LangGraph consists of three nodes:
+\texttt{evaluator\_agent}, \texttt{report\_writer}, and \texttt{email\_writer}.
+They execute in that order. The first node produces one score for every question.
+The second node summarizes the scores and reasons. The third node creates an email
+draft.
+
+The graph reads an interview record, saves changes through
+\texttt{run\_stage}, and compares the original and final values. It writes only fields
+that actually changed and only fields owned by Review.
+
+\subsection{Evaluator implementation}
+
+The evaluator groups all answer entries by question ID. A question can have a main
+answer and one follow-up answer. The evaluator sends both entries to the LLM together
+because the final score describes the candidate's evidence for that question as a
+whole.
+
+The prompt contains the job description, CV, question, skill, key points, and candidate
+answers. The system instructions define scores from 1 to 5:
+\begin{itemize}
+  \item 1: no meaningful answer;
+  \item 2: limited understanding;
+  \item 3: partial answer;
+  \item 4: mostly complete answer;
+  \item 5: complete and accurate answer.
+\end{itemize}
+
+The model must return JSON in the form
+\texttt{\{"score":4,"reason":"..."\}}. The \texttt{Score} Pydantic model validates
+the numeric range and required reason. Invalid JSON or a rejected value is retried once.
+Questions with no meaningful answer are assigned score 1 locally, avoiding unnecessary
+LLM calls.
+
+\subsection{Report and email generation}
+
+The report writer receives all score reasons and generates strengths, weak points,
+and a recommendation of \texttt{next round} or \texttt{reject}. It is constrained to
+the provided evidence and validated as a \texttt{Report} model.
+
+The email writer receives the candidate name, job context, and report. It creates a
+professional subject and body while omitting numerical scores and detailed internal
+judgments. The result is validated as an \texttt{Email} and forced to status
+\texttt{draft}.
+
+The separation of generation and approval is deliberate. A draft may be edited or
+discarded, while only recruiter approval enables sending.
+
+\subsection{Recruiter review page}
+
+The review page is available at
+\texttt{/setup/interviews/\{id\}/review}. It presents scores and candidate answers,
+allows editing of the report and email, provides PDF download, and exposes explicit
+approval and send actions.
+
+The workflow is \texttt{draft $\rightarrow$ approved $\rightarrow$ sent}. Saving an edited
+email resets it to draft. An approved email is sent only after a recruiter confirms
+the send action. A sent email is locked against editing or re-approval.
+
+\subsection{PDF output}
+
+The PDF endpoint uses ReportLab to generate an A4 document containing the candidate,
+interview ID, each question score and reason, strengths, weak points, and final
+recommendation. Candidate-provided text is escaped before insertion into PDF markup.
+The PDF is returned as a download rather than stored in the shared record.
+
+\subsection{Email safeguards}
+
+Sending requires:
+\begin{enumerate}
+  \item a completed or sent interview;
+  \item an existing email draft;
+  \item approved email status;
+  \item a non-empty subject and body;
+  \item a valid candidate email address.
+\end{enumerate}
+
+SMTP errors are caught and reported without changing the saved state. An approved
+email remains approved after failure, and the interview remains \texttt{done}, allowing
+a safe retry. Only a successful SMTP operation sets the email and interview status to
+\texttt{sent}.
+
+\subsection{Evaluation methodology}
+
+The evaluator dataset contains 30 hand-labelled answers with a score from 1 to 5.
+The script measures exact accuracy, within-one accuracy, mean absolute error, accuracy
+for each expected score, confusion matrix entries, and response timing.
+
+Exact accuracy is the percentage of predictions equal to the hand label. Within-one
+accuracy treats predictions one score point away as acceptable. Mean absolute error
+measures average distance from the label.
+
+The fake provider output is a wiring baseline only. It is not evidence of real model
+quality. Live Groq and Ollama comparisons require API credentials or a running Ollama
+service. Provider availability and failures must be reported rather than replacing
+missing results with estimated values.
+
+\subsection{Testing and limitations}
+
+Review tests use temporary SQLite databases and fake LLM replies. They verify node
+behavior, invalid JSON handling, route behavior, PDF responses, report editing,
+email editing, approval transitions, sent-state locking, and SMTP failure handling.
+
+The test suite is 271 tests. The remaining limitations are recruiter authentication,
+production-scale concurrency, automatic review execution after interview completion,
+and live provider quality measurements.

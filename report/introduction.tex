@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Technical interviews traditionally require recruiters to prepare questions,
+conduct interviews, take notes, evaluate answers, and write candidate feedback.
+These tasks require considerable time and can introduce inconsistency when several
+interviewers judge the same evidence differently.
+
+This project, AI Voice Interviewer, implements a server-based prototype that divides
+the process into Setup, Interview, and Review stages. A recruiter creates an interview
+from a job description and CV. The system generates questions, invites the candidate,
+conducts a voice interview, and prepares a review. A candidate can answer with speech
+and a low-resolution recording, while a shared typed record keeps the interview evidence
+available to the Review stage.
+
+The project uses FastAPI for web routes, Pydantic for typed validation, SQLite for
+persistent storage, LangGraph for stage graphs, Groq or Ollama for language-model tasks,
+Piper for text-to-speech, Whisper-compatible providers for speech-to-text, and SMTP for
+email delivery. Fake providers and fake speech remain available so tests require no API
+keys or network services.
+
+The team rules require made-up job descriptions and CVs only. This limitation is
+deliberate: it keeps development and demonstrations safe while the recruitment workflow
+is tested. The project also separates recruiter and candidate surfaces. Candidate pages
+can be reached through an HTTPS tunnel, while recruiter pages remain local in the
+demonstration deployment.
