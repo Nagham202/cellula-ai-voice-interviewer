@@ -17,7 +17,7 @@ Only made-up job descriptions and CVs are used, never real people's data.
 ## Screenshots
 
 ### New Interview
-![New Interview](screenshots/new-interview.png)
+![New Interview](docs/Screnshots/new-interview.png)
 
 ### Review Page
 ![Review Page](screenshots/review.png)
