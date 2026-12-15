@@ -20,7 +20,11 @@ Only made-up job descriptions and CVs are used, never real people's data.
 ![New Interview](docs/Screnshots/new-interview.png)
 
 ### Review Page
-![Review Page](screenshots/review.png)
+![Review Page](docs/Screnshots/review.png)
+
+### CV Box
+
+### Job Description 
 
 ## How it works
 
