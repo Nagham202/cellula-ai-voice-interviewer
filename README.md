@@ -23,8 +23,10 @@ Only made-up job descriptions and CVs are used, never real people's data.
 ![Review Page](docs/Screnshots/review.png)
 
 ### CV Box
+![CV Box](docs/Screnshots/CV.png)
 
-### Job Description 
+### Job Description Box
+![Job Description](docs/Screnshots/JD.png).
 
 ## How it works
 
