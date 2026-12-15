@@ -40,3 +40,10 @@ def test_a_failing_llm_counts_as_an_error_not_as_an_answer(monkeypatch):
     report = classifier_eval.summarize(classifier_eval.run_eval(classifier_eval.load_cases()))
     assert report["accuracy"] == "0/40 (0%)"
     assert report["errors"] == 40
+
+
+def test_each_model_gets_its_own_file():
+    report = {"provider": "groq", "model": "openai/gpt-oss-20b"}
+    assert classifier_eval.result_file(report).name == "interview_classifier_groq_openai-gpt-oss-20b.json"
+    report = {"provider": "ollama", "model": "qwen2.5:3b"}
+    assert classifier_eval.result_file(report).name == "interview_classifier_ollama_qwen2.5-3b.json"
