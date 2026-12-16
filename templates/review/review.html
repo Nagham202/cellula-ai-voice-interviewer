@@ -41,9 +41,25 @@
               {% set entries = record.answers | selectattr("question_id", "equalto", score.question_id) | list %}
               {% if entries %}
                 <details>
-                  <summary>Candidate answers</summary>
+                  <summary>Candidate answers ({{ entries | length }})</summary>
                   {% for answer in entries %}
-                    <p class="answer-text">{{ answer.text or "[No answer provided]" }}</p>
+                    <div class="answer-entry">
+                      <div class="answer-meta">
+                        <span class="tag">{{ "Follow-up" if answer.follow_up else "Main answer" }}</span>
+                        {% if answer.camera_covered and answer.camera_covered >= 0.2 %}
+                          <span class="tag tag-warn">Camera covered {{ (answer.camera_covered * 100) | round | int }}% of the answer</span>
+                        {% endif %}
+                      </div>
+                      {% if answer.follow_up and answer.follow_up_question %}
+                        <p class="hint">Asked: &ldquo;{{ answer.follow_up_question }}&rdquo;</p>
+                      {% endif %}
+                      <div class="answer-body">
+                        {% if answer.media %}
+                          <video class="answer-video" controls preload="metadata" src="/{{ answer.media }}"></video>
+                        {% endif %}
+                        <p class="answer-text">{{ answer.text or "[No answer provided]" }}</p>
+                      </div>
+                    </div>
                   {% endfor %}
                 </details>
               {% endif %}
