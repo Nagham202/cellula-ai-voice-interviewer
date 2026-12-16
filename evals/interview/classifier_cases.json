@@ -12,6 +12,10 @@
     {"question": "sql", "said": "Maybe a transaction is when all the steps happen together or none of them. I'm not totally sure.", "kind": "answer"},
     {"question": "testing", "said": "I would mock the API, so the test doesn't need the internet.", "kind": "answer"},
     {"question": "docker", "said": "Why Docker? Because the app runs the same on every machine. The Dockerfile has a base image, copy the code, pip install and the start command.", "kind": "answer"},
+    {"question": "errors", "said": "I don't know, but I think you catch them with try and except.", "kind": "answer"},
+    {"question": "rest", "said": "For creating an order I would use POST and return 201. I don't know the other codes.", "kind": "answer"},
+    {"question": "testing", "said": "I don't know the right name for it, but I replace the real API with a fake one that returns a fixed reply.", "kind": "answer"},
+    {"question": "docker", "said": "Hmm, I'm not sure, I don't know... maybe so the app works the same on every computer?", "kind": "answer"},
 
     {"question": "sql", "said": "Honestly I have no idea what a transaction is.", "kind": "dont_know"},
     {"question": "testing", "said": "I haven't done that before. Can we skip this one?", "kind": "dont_know"},
