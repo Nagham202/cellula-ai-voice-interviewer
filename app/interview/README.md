@@ -39,33 +39,23 @@ flowchart LR
 
 ## Screenshots
 
-The camera was covered on purpose in these screenshots.
-
 **1. Lobby:** the candidate turns on the camera and microphone, reads the rules and agrees to be recorded.
 
 ![Lobby](screenshots/lobby.png)
 
-**2. Covered camera warning:** shown when the picture is very dark or has no details. The candidate can still start.
-
-![Covered camera warning](screenshots/lobby-camera-covered.png)
-
-**3. The interviewer speaks:** the question is spoken only.
-
-![The interviewer speaks](screenshots/room-speaking.png)
-
-**4. Recording:** the candidate answers and presses Done answering, for up to 2 minutes.
+**2. Recording:** after the interviewer speaks the question, the candidate answers and presses Done answering, for up to 2 minutes.
 
 ![Recording](screenshots/room-recording.png)
 
-**5. Help:** the rules again, at any time.
+**3. Help:** the rules again, at any time.
 
 ![Help](screenshots/help.png)
 
-**6. End interview:** the page asks before ending the interview early.
+**4. End interview:** the page asks before ending the interview early.
 
 ![End interview](screenshots/end-dialog.png)
 
-**7. The end:** the candidate sees a thank-you page, never the results.
+**5. The end:** the candidate sees a thank-you page, never the results.
 
 ![The end](screenshots/finished.png)
 
@@ -218,7 +208,7 @@ already waits for a reply, so the project uses `gpt-oss-120b`.
 | The LLM labels, Python decides | The candidate can't talk the interviewer into skipping a question or giving a score, and every decision is testable without an LLM. |
 | At most one follow-up per question | Enough to let a short answer grow, while keeping the interview short and the same length for everyone. |
 | Speech-to-text on Groq, local Whisper as an option | Local `faster-whisper` on a laptop CPU took 13 to 65 s per answer. With Groq a whole turn takes about 4 s. `STT_PROVIDER=local` keeps a fully private mode. |
-| Video at 250 kbps with every answer | The recruiter can see the candidate, while files stay small. |
+| Video at 250 kbps with every answer | The video is kept with every answer for the recruiter, while files stay small. |
 | A warning for a covered camera, not a block | A dark room can look like a covered camera. The measure is saved for the recruiter instead. |
 | This stage's own table for the conversation | The shared record stays small, and the stage changes only `questions`, `answers` and `status`. |
 | The graph runs after the interview, in the background | The candidate never waits for it, and the record is complete for the Review stage. |
