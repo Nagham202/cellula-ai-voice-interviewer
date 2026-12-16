@@ -12,3 +12,7 @@ media/*
 
 .DS_Store
 .vscode/
+
+report/*.pdf
+report/*.aux
+report/*.log
