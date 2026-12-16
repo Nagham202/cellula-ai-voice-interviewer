@@ -221,3 +221,12 @@ def test_parse_email_always_returns_draft():
 
     with pytest.raises(ValueError):
         parse_email(["not", "an", "object"])
+
+
+def test_parse_email_rejects_placeholders():
+    # the model sometimes signs with [Your Name], which must never reach a candidate
+    with pytest.raises(ValueError):
+        parse_email({
+            "subject": "Interview next steps",
+            "body": "Dear Sara,\n\nThank you.\n\nBest regards,\n[Your Name]",
+        })

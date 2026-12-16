@@ -3,9 +3,11 @@ STT_PROVIDER in .env chooses where it runs:
   groq  - Whisper on Groq's servers, about one second for each answer
   local - faster-whisper on this computer, private but slow on a small laptop
   fake  - the same sentence every time, for tests and for running with no keys"""
+import logging
 from functools import cache
 from pathlib import Path
 
+import av
 from faster_whisper import WhisperModel
 from faster_whisper.audio import decode_audio
 from faster_whisper.vad import get_speech_timestamps
@@ -14,6 +16,8 @@ from langsmith import traceable
 
 from app.config import settings
 from app.interview.settings import speech
+
+logger = logging.getLogger(__name__)
 
 FAKE_TEXT = "I built a small web app with Python and FastAPI, and I wrote tests for it."
 
@@ -34,7 +38,12 @@ def local_model():
 def has_speech(audio_path):
     """True if someone speaks in the recording. Whisper tends to invent words
     such as "Thank you." for silence, so we check before sending it."""
-    audio = decode_audio(str(audio_path))
+    try:
+        audio = decode_audio(str(audio_path))
+    except av.error.FFmpegError as error:
+        # an empty or cut-off upload: treat it as silence, so the interviewer asks again
+        logger.warning("Could not read the recording %s: %s", audio_path, error)
+        return False
     return len(get_speech_timestamps(audio)) > 0
 
 

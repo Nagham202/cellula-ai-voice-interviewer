@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import store
 from app.main import app
+from app.llm import LLMUnavailableError
 from app.mailer import MailError
 from app.schemas import Answer, Email, InterviewRecord, Question, Report, Score
 import app.review.routes as review_routes
@@ -260,3 +261,32 @@ def test_sent_email_cannot_be_edited_or_approved(client):
     assert edit.status_code == 409
     assert approve.status_code == 409
     assert send.status_code == 409
+
+
+def test_review_cannot_be_regenerated_after_the_email_is_sent(client, monkeypatch):
+    sent = []
+    monkeypatch.setattr(review_routes, "send_email", lambda *args, **kwargs: sent.append(args))
+    record = saved_record()
+    page = f"/setup/interviews/{record.id}/review"
+    client.post(page + "/approve")
+    client.post(page + "/send")
+
+    again = client.post(page + "/generate", follow_redirects=False)
+
+    assert again.status_code == 409
+    assert store.get(record.id).email.status == "sent"
+    assert len(sent) == 1
+    assert "Regenerate review" not in client.get(page).text
+
+
+def test_busy_ai_shows_a_message_on_the_review_page(client, monkeypatch):
+    record = saved_record()
+
+    def busy(*args, **kwargs):
+        raise LLMUnavailableError("Groq rate limit reached")
+
+    monkeypatch.setattr(review_routes.graph, "run_stage", busy)
+    reply = client.post(f"/setup/interviews/{record.id}/review/generate")
+
+    assert reply.status_code == 200
+    assert "The AI service is busy" in reply.text

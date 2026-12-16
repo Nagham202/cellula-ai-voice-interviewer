@@ -13,9 +13,11 @@
   {% if sent %}<div class="alert alert-ok" role="status">Email sent to {{ record.candidate_email }}.</div>{% endif %}
 
   <div class="review-actions">
-    <form method="post" action="/setup/interviews/{{ record.id }}/review/generate">
-      <button type="submit" class="secondary">{{ "Regenerate review" if record.report or record.scores else "Generate review" }}</button>
-    </form>
+    {% if not (record.email and record.email.status == "sent") %}
+      <form method="post" action="/setup/interviews/{{ record.id }}/review/generate">
+        <button type="submit" class="secondary">{{ "Regenerate review" if record.report or record.scores else "Generate review" }}</button>
+      </form>
+    {% endif %}
     {% if record.report or record.scores %}
       <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review/pdf">Download PDF</a>
     {% endif %}
