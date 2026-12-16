@@ -5,7 +5,7 @@ import re
 
 from pydantic import ValidationError
 
-from app.llm import LLMError, ask_llm_json
+from app.llm import LLMError, LLMUnavailableError, ask_llm_json
 from app.schemas import Email, InterviewRecord, Report, Score
 
 log = logging.getLogger(__name__)
@@ -124,6 +124,9 @@ def evaluate_answer(
                 system=EVALUATOR_SYSTEM_PROMPT,
             )
             return parse_score(question.id, data)
+        except LLMUnavailableError:
+            # asking again straight away can't help, and the recruiter should see "busy"
+            raise
         except (LLMError, ValueError, ValidationError) as error:
             log.warning(
                 "Evaluator attempt %d gave unusable score for question %d: %s",
@@ -205,6 +208,9 @@ def report_writer(state: InterviewRecord) -> dict:
                 system=REPORT_SYSTEM_PROMPT,
             )
             return {"report": parse_report(data)}
+        except LLMUnavailableError:
+            # asking again straight away can't help, and the recruiter should see "busy"
+            raise
         except (LLMError, ValueError, ValidationError) as error:
             log.warning(
                 "Report writer attempt %d gave an unusable report: %s",
@@ -287,6 +293,9 @@ def email_writer(state: InterviewRecord) -> dict:
                 system=EMAIL_SYSTEM_PROMPT,
             )
             return {"email": parse_email(data)}
+        except LLMUnavailableError:
+            # asking again straight away can't help, and the recruiter should see "busy"
+            raise
         except (LLMError, ValueError, ValidationError) as error:
             log.warning(
                 "Email writer attempt %d gave an unusable email: %s",
