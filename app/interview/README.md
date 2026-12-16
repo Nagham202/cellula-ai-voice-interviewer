@@ -265,11 +265,3 @@ python -m pytest tests/interview -q
 the interviewer's decisions, both tables, the routes (a full interview, a refresh, an answer
 sent twice, ending early, an expired link, an unreadable recording), the graph nodes, the
 CV follow-up, the evaluation's counting and the shape of the LangSmith trace.
-
-## Limitations and ideas considered
-
-- **English only.** The voices, the prompts and the evaluation sentences are in English.
-- **The free Groq plan has daily limits.** A long day of testing can reach them, and the interview then can't reply until the limit resets.
-- **Ending an answer automatically after a silence** was built and then removed: a countdown while the candidate is thinking made the interview feel rushed.
-- **Harder or easier questions depending on the answers** was rejected: every candidate would get a different interview, so they could not be compared fairly.
-- **A retriever (RAG) inside the interview** is not needed: the job description, the CV and the key points fit whole in the prompt.
