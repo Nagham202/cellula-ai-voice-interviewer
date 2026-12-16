@@ -2,6 +2,7 @@ import logging
 from io import BytesIO
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
@@ -13,6 +14,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from app import graph, store
+from app.llm import LLMUnavailableError
 from app.mailer import MailError, send_email
 from app.schemas import Email, InterviewRecord, Report
 
@@ -26,6 +28,13 @@ def _get_or_404(interview_id: str) -> InterviewRecord:
     if record is None:
         raise HTTPException(status_code=404, detail="Interview not found")
     return record
+
+
+def _back_with_error(interview_id: str, message: str) -> RedirectResponse:
+    return RedirectResponse(
+        f"/setup/interviews/{interview_id}/review?error={quote(message)}",
+        status_code=303,
+    )
 
 
 def _require_done(record: InterviewRecord) -> None:
@@ -60,11 +69,17 @@ def review_page(request: Request, interview_id: str, generated: bool = False,
 def generate_review(interview_id: str):
     record = _get_or_404(interview_id)
     _require_done(record)
+    # a new review would make a new draft, and the candidate could be emailed twice
+    if record.email is not None and record.email.status == "sent":
+        raise HTTPException(status_code=409, detail="The email has already been sent")
     try:
         graph.run_stage("review", interview_id)
-    except Exception as exc:
+    except LLMUnavailableError:
+        log.warning("AI service busy while generating the review for interview %s", interview_id)
+        return _back_with_error(interview_id, "The AI service is busy. Wait a minute and try again.")
+    except Exception:
         log.exception("Review generation failed for interview %s", interview_id)
-        raise HTTPException(status_code=502, detail="Review generation failed") from exc
+        return _back_with_error(interview_id, "The review could not be generated. Please try again.")
     return RedirectResponse(
         f"/setup/interviews/{interview_id}/review?generated=true",
         status_code=303,
