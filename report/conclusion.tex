@@ -1,0 +1,31 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+The AI Voice Interviewer demonstrates an end-to-end recruitment prototype in which
+Setup, Interview, and Review operate independently and exchange data through a single
+typed interview record. The Setup stage creates questions and invitations. The Interview
+stage conducts and records the conversation. The Review stage evaluates answers,
+generates an internal report and candidate email, and provides controlled recruiter
+approval and sending.
+
+The implementation applies several important design choices. Stage-owned field updates
+prevent one graph from overwriting another stage's data. Pydantic models catch malformed
+records at the boundary. Fake LLM and speech providers allow the complete test suite to
+run without credentials. The same graph interface supports Groq and Ollama. SQLite
+keeps setup, interview, and review evidence in one persistent place.
+
+The project is fully usable for demonstration with fake or configured providers. It
+provides 271 passing tests, Docker deployment, Mailpit email testing, a public candidate
+tunnel, PDF export, and explicit email safeguards.
+
+Several improvements remain before production use. Recruiter authentication and
+CSRF protection are required. Media should be protected and automatically retained or
+deleted according to policy. Review execution could be made automatic after a confirmed
+interview end. A durable queue would be preferable for external LLM and SMTP operations.
+Finally, live Groq and Ollama evaluator datasets should be completed and compared using
+the 30-answer rubric before making deployment claims about model quality.
+
+Overall, the project establishes a practical and tested foundation for an agent-based
+voice interview workflow. It separates responsibilities, documents provider behavior,
+preserves candidate evidence, and keeps sensitive final actions such as email sending
+under recruiter control.

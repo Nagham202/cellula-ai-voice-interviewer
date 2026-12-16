@@ -1,0 +1,31 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "date": "2026-12-14T17:13",
+  "accuracy": "38/40 (95%)",
+  "per_kind": {
+    "answer": "5/5",
+    "dont_know": "5/5",
+    "repeat": "5/5",
+    "clarify": "5/5",
+    "hint": "4/5",
+    "score": "5/5",
+    "go_back": "4/5",
+    "off_topic": "5/5"
+  },
+  "errors": 0,
+  "average_seconds": 1.04,
+  "slowest_seconds": 4.82,
+  "mistakes": [
+    {
+      "said": "What would a good answer include?",
+      "expected": "hint",
+      "got": "clarify"
+    },
+    {
+      "said": "Wait, I forgot something about Python errors. Can I add it?",
+      "expected": "go_back",
+      "got": "off_topic"
+    }
+  ]
+}

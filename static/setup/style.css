@@ -184,6 +184,28 @@ details summary:hover { color: var(--text-2); }
   .grid { grid-template-columns: 1fr; }
 }
 
+/* Review page */
+.review-link-row { margin: 0 0 24px; }
+.review-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+.review-actions form { display: block; }
+.review-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 20px; margin-bottom: 20px; }
+.score-card { border-top: 1px solid var(--line); padding: 16px 0; }
+.score-card:first-of-type { border-top: 0; }
+.score-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.answer-text { color: var(--text-2); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.report-card h3 { color: var(--text-2); font-size: 14px; margin: 20px 0 8px; }
+.email-card { display: flex; flex-direction: column; gap: 16px; }
+.email-card form { gap: 12px; }
+.email-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.email-status form { display: block; }
+.report-card form { display: flex; gap: 12px; }
+.report-card select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+
+@media (max-width: 760px) {
+  .review-grid { grid-template-columns: 1fr; }
+  .email-status { align-items: flex-start; flex-direction: column; }
+}
+
 /* Editing questions */
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .section-head .section-title { margin-bottom: 0; }

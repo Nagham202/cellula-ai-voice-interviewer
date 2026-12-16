@@ -1,0 +1,173 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+
+\title{AI Voice Interviewer}
+\subtitle{Setup, Voice Interview, Review and Reporting}
+\author{Cellula Technologies Internship Team}
+\date{Graduation Presentation}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Problem}
+  \begin{itemize}
+    \item Recruiters spend time writing questions and reviewing notes.
+    \item Candidates are evaluated at different stages by different systems.
+    \item Feedback quality can vary between interviewers.
+    \item Browser, speech, LLM and email components need a controlled workflow.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Solution Overview}
+  \begin{enumerate}
+    \item Recruiter enters job description and CV.
+    \item Setup agent generates five editable questions.
+    \item Candidate receives a one-time invitation.
+    \item Voice interview records answers and speech-to-text evidence.
+    \item Review agents create scores, report and email draft.
+    \item Recruiter approves and sends feedback.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{System Architecture}
+  \begin{center}
+    \begin{tabular}{c c c c c}
+      Setup &
+      $\rightarrow$ &
+      Shared Interview Record &
+      $\rightarrow$ &
+      Interview \\[6pt]
+      \scriptsize recruiter pages &
+      &
+      \scriptsize SQLite + Pydantic &
+      &
+      \scriptsize speech + camera \\[12pt]
+      \multicolumn{5}{c}{$\downarrow$} \\[6pt]
+      \multicolumn{5}{c}{Review: scores $\rightarrow$ report $\rightarrow$ draft email $\rightarrow$ approval $\rightarrow$ send}
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Setup Stage}
+  \begin{itemize}
+    \item Paste or upload PDF/TXT job description and CV.
+    \item Generate questions with Groq, Ollama or fake mode.
+    \item Validate skill coverage and key points.
+    \item Edit, reorder, add or remove questions.
+    \item Send the candidate a one-time invitation.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Interview Stage}
+  \begin{itemize}
+    \item Camera and microphone checks.
+    \item Candidate consent and countdown.
+    \item Piper or fake text-to-speech.
+    \item Groq, local Whisper or fake speech-to-text.
+    \item Classification, follow-ups and clarification.
+    \item Answer recordings and covered-camera measurement.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Review Stage}
+  \begin{itemize}
+    \item Evaluator scores each question from 1 to 5.
+    \item Main and follow-up answers are combined as evidence.
+    \item Report writer creates strengths, weak points and recommendation.
+    \item Email writer creates a draft.
+    \item Recruiter edits, approves and sends.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Review User Workflow}
+  \begin{center}
+    Generate Review
+    $\rightarrow$ Inspect Scores
+    $\rightarrow$ Edit Report
+    $\rightarrow$ Edit Email
+    $\rightarrow$ Approve
+    $\rightarrow$ Send
+  \end{center}
+  \vspace{12pt}
+  \begin{itemize}
+    \item PDF download is available.
+    \item SMTP failure leaves an approved email retryable.
+    \item Sent emails and reports remain protected from accidental edits.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Evaluation}
+  \begin{itemize}
+    \item Setup: 10 hand-made job/CV cases.
+    \item Interview: 40 labelled classifier sentences.
+    \item Review: 30 hand-labelled answers.
+  \end{itemize}
+  \vspace{8pt}
+  Metrics:
+  \begin{itemize}
+    \item exact score accuracy;
+    \item within-one accuracy;
+    \item mean absolute error;
+    \item confusion matrix;
+    \item average response time.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Evaluation Status}
+  \begin{itemize}
+    \item Fake evaluation confirms the implementation works.
+    \item Live Groq review evaluation needs an API key.
+    \item Live Ollama evaluation needs a running Ollama service and model.
+    \item Real provider metrics must not be estimated or fabricated.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Quality and Safety}
+  \begin{itemize}
+    \item Pydantic validates records and LLM output.
+    \item SQLite field-level updates prevent lost updates.
+    \item Made-up data is used in development.
+    \item No email is sent until recruiter approval.
+    \item Only candidate and static paths are exposed through the quick tunnel.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Testing and Deployment}
+  \begin{itemize}
+    \item 271 automated tests.
+    \item Temporary database per test.
+    \item Fake LLM and fake speech for CI.
+    \item Docker image and Docker Compose profiles.
+    \item Mailpit for safe email testing.
+    \item Cloudflare quick tunnel for HTTPS candidate access.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitations and Next Steps}
+  \begin{itemize}
+    \item Add recruiter login and CSRF protection.
+    \item Protect and retain recordings securely.
+    \item Run Review automatically after confirmed interview completion.
+    \item Add a durable background-job queue.
+    \item Complete live provider evaluations.
+    \item Compare evaluator scores with human recruiters.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  \begin{itemize}
+    \item Complete three-stage architecture.
+    \item Real voice interview, review, PDF and email workflow.
+    \item Strong field ownership and test isolation.
+    \item Safe fake-provider development mode.
+    \item Clear requirements for the next production step.
+  \end{itemize}
+\end{frame}
+
+\end{document}
