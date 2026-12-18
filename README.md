@@ -193,7 +193,7 @@ Each stage measures its agents on fixed, made-up cases. Results are saved in
 | What | Command | Result |
 |---|---|---|
 | Question agent, 10 job + CV pairs (7 jobs, 3 hard cases) | `python -m evals.setup.question_eval` | Groq `gpt-oss-120b`: 10/10 cases pass every check, 2.4 s each. Ollama `llama3.1:8b`: 9/10, 10.5 s each |
-| Interview classifier, 40 labelled sentences | `python -m evals.interview.classifier_eval` | see [the Interview README](app/interview/README.md#measure-it) |
+| Interview classifier, 44 labelled sentences | `python -m evals.interview.classifier_eval` | Groq `gpt-oss-120b`: 39/44 (89%), 0 errors, 0.82 s each; no request was ever saved as an answer. [Details](app/interview/README.md#evaluation) |
 | Review evaluator, 30 labelled answers | `python -m evals.review.evaluator_eval` | Dataset complete; live Groq and Ollama results require provider credentials/services |
 
 The Question agent checks: 5 questions on 5 different skills, every question about a
@@ -206,7 +206,7 @@ religion, health or nationality, and questions short enough to answer out loud.
 pytest -q
 ```
 
-The complete suite currently has 271 passing tests. Docker smoke tests require a
+The complete suite currently has 278 passing tests. Docker smoke tests require a
 running Docker Desktop/Linux engine. The repository does not require `.env` for
 tests or for the fake-provider default mode.
 
