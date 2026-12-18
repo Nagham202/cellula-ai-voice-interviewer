@@ -208,7 +208,7 @@ already waits for a reply, so the project uses `gpt-oss-120b`.
 | The LLM labels, Python decides | The candidate can't talk the interviewer into skipping a question or giving a score, and every decision is testable without an LLM. |
 | At most one follow-up per question | Enough to let a short answer grow, while keeping the interview short and the same length for everyone. |
 | Speech-to-text on Groq, local Whisper as an option | Local `faster-whisper` on a laptop CPU took 13 to 65 s per answer. With Groq a whole turn takes about 4 s. `STT_PROVIDER=local` keeps a fully private mode. |
-| Video at 250 kbps with every answer | The video is kept with every answer for the recruiter, while files stay small. |
+| Video at 250 kbps with every answer | The recruiter watches each answer next to its text on the review page, while files stay small. |
 | A warning for a covered camera, not a block | A dark room can look like a covered camera. The measure is saved for the recruiter instead. |
 | This stage's own table for the conversation | The shared record stays small, and the stage changes only `questions`, `answers` and `status`. |
 | The graph runs after the interview, in the background | The candidate never waits for it, and the record is complete for the Review stage. |
@@ -261,7 +261,7 @@ with its input, output and time. The interview graph shows as its own trace.
 python -m pytest tests/interview -q
 ```
 
-68 tests, run with the fake LLM and fake speech, with no keys and no internet. They cover
+70 tests, run with the fake LLM and fake speech, with no keys and no internet. They cover
 the interviewer's decisions, both tables, the routes (a full interview, a refresh, an answer
 sent twice, ending early, an expired link, an unreadable recording), the graph nodes, the
-CV follow-up, the evaluation's counting and the shape of the LangSmith trace.
+CV follow-up, the evaluation's counting and the shape of the LangSmith trace, and the answer videos on the review page.
