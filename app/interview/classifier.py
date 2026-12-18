@@ -16,15 +16,19 @@ RULES = """Classify what a job candidate said in a voice interview.
 
 Choose ONE kind:
 answer: tries to answer the question, even if short, unsure or wrong.
-  e.g. "I would fill them with the mean." / "Maybe I'd delete them, I'm not sure."
-dont_know: does not know the answer, or wants to skip the question.
+  It is still an answer when they also say "I don't know" or "I'm not sure",
+  at the start, in the middle or at the end, if they give any idea at all.
+  But if they ask you to check or confirm their idea, it is hint.
+  e.g. "I would fill them with the mean." / "I don't know, maybe I'd delete them?"
+dont_know: does not know the answer and gives no idea at all, or wants to skip the question.
   e.g. "No idea, sorry." / "Let's go to the next one."
 repeat: wants to hear the same question again.
   e.g. "Pardon? One more time please." / "The sound cut, I missed it."
 clarify: does not understand the question or a word in it, and asks what it means,
   even if they ask for an example of that word.
   e.g. "What do you mean by that?" / "What is a framework? Can you give an example?"
-hint: asks for help with the answer itself, or for the correct answer.
+hint: asks for help with the answer itself, for the correct answer,
+  or asks you to say if their idea is right.
   e.g. "Can you help me answer it?" / "What is the right answer?"
 score: asks about their score, result or performance.
   e.g. "How am I doing?" / "Did I pass?"

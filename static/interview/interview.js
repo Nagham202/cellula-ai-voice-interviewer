@@ -288,7 +288,7 @@ function play(turn) {
   audio.addEventListener("canplaythrough", () => audio.play().catch(playFailed), { once: true });
 }
 
-// A short "Okay." right after the candidate finishes, while the server works.
+// A short "One moment." right after the candidate finishes, while the server works.
 // fillerEnded lets us wait for it, so the next question never talks over it.
 function sayFiller() {
   const filler = new Audio(fillerUrl);
