@@ -2,9 +2,11 @@
 
 import logging
 
+import re
+
 from pydantic import ValidationError
 
-from app.llm import LLMError, ask_llm_json
+from app.llm import LLMError, LLMUnavailableError, ask_llm_json
 from app.schemas import Email, InterviewRecord, Report, Score
 
 log = logging.getLogger(__name__)
@@ -39,6 +41,7 @@ Use only the candidate name, job context, and report.
 Do not reveal scores or detailed hiring reasons.
 The email must be positive and neutral, not a final hiring decision.
 Write the draft as if a next step or review is possible.
+Sign it as "The Hiring Team". Never leave placeholders such as [Your Name].
 Reply with JSON only:
 {"subject": "Interview next steps", "body": "Dear Candidate,\\n\\n..."}
 """
@@ -122,6 +125,9 @@ def evaluate_answer(
                 system=EVALUATOR_SYSTEM_PROMPT,
             )
             return parse_score(question.id, data)
+        except LLMUnavailableError:
+            # asking again straight away can't help, and the recruiter should see "busy"
+            raise
         except (LLMError, ValueError, ValidationError) as error:
             log.warning(
                 "Evaluator attempt %d gave unusable score for question %d: %s",
@@ -203,6 +209,9 @@ def report_writer(state: InterviewRecord) -> dict:
                 system=REPORT_SYSTEM_PROMPT,
             )
             return {"report": parse_report(data)}
+        except LLMUnavailableError:
+            # asking again straight away can't help, and the recruiter should see "busy"
+            raise
         except (LLMError, ValueError, ValidationError) as error:
             log.warning(
                 "Report writer attempt %d gave an unusable report: %s",
@@ -246,6 +255,10 @@ def build_email_prompt(state: InterviewRecord) -> str:
     )
 
 
+# text in square brackets, such as [Your Name], that the model meant someone to fill in
+PLACEHOLDER = re.compile(r"\[[^\]]+\]")
+
+
 def parse_email(data) -> Email:
     """Validate an email reply and force it to remain a recruiter draft."""
     if not isinstance(data, dict):
@@ -257,6 +270,8 @@ def parse_email(data) -> Email:
         raise ValueError("subject must be a non-empty string")
     if not isinstance(body, str) or not body.strip():
         raise ValueError("body must be a non-empty string")
+    if PLACEHOLDER.search(subject) or PLACEHOLDER.search(body):
+        raise ValueError('the email has a placeholder in square brackets; sign it as "The Hiring Team"')
 
     try:
         return Email.model_validate({
@@ -279,6 +294,9 @@ def email_writer(state: InterviewRecord) -> dict:
                 system=EMAIL_SYSTEM_PROMPT,
             )
             return {"email": parse_email(data)}
+        except LLMUnavailableError:
+            # asking again straight away can't help, and the recruiter should see "busy"
+            raise
         except (LLMError, ValueError, ValidationError) as error:
             log.warning(
                 "Email writer attempt %d gave an unusable email: %s",

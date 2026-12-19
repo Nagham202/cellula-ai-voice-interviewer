@@ -13,9 +13,11 @@
   {% if sent %}<div class="alert alert-ok" role="status">Email sent to {{ record.candidate_email }}.</div>{% endif %}
 
   <div class="review-actions">
-    <form method="post" action="/setup/interviews/{{ record.id }}/review/generate">
-      <button type="submit" class="secondary">{{ "Regenerate review" if record.report or record.scores else "Generate review" }}</button>
-    </form>
+    {% if not (record.email and record.email.status == "sent") %}
+      <form method="post" action="/setup/interviews/{{ record.id }}/review/generate">
+        <button type="submit" class="secondary">{{ "Regenerate review" if record.report or record.scores else "Generate review" }}</button>
+      </form>
+    {% endif %}
     {% if record.report or record.scores %}
       <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review/pdf">Download PDF</a>
     {% endif %}
@@ -39,9 +41,25 @@
               {% set entries = record.answers | selectattr("question_id", "equalto", score.question_id) | list %}
               {% if entries %}
                 <details>
-                  <summary>Candidate answers</summary>
+                  <summary>Candidate answers ({{ entries | length }})</summary>
                   {% for answer in entries %}
-                    <p class="answer-text">{{ answer.text or "[No answer provided]" }}</p>
+                    <div class="answer-entry">
+                      <div class="answer-meta">
+                        <span class="tag">{{ "Follow-up" if answer.follow_up else "Main answer" }}</span>
+                        {% if answer.camera_covered and answer.camera_covered >= 0.2 %}
+                          <span class="tag tag-warn">Camera covered {{ (answer.camera_covered * 100) | round | int }}% of the answer</span>
+                        {% endif %}
+                      </div>
+                      {% if answer.follow_up and answer.follow_up_question %}
+                        <p class="hint">Asked: &ldquo;{{ answer.follow_up_question }}&rdquo;</p>
+                      {% endif %}
+                      <div class="answer-body">
+                        {% if answer.media %}
+                          <video class="answer-video" controls preload="metadata" src="/{{ answer.media }}"></video>
+                        {% endif %}
+                        <p class="answer-text">{{ answer.text or "[No answer provided]" }}</p>
+                      </div>
+                    </div>
                   {% endfor %}
                 </details>
               {% endif %}

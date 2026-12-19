@@ -193,6 +193,16 @@ details summary:hover { color: var(--text-2); }
 .score-card:first-of-type { border-top: 0; }
 .score-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .answer-text { color: var(--text-2); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.answer-entry { margin-top: 14px; }
+.answer-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.tag-warn { background: rgba(255, 208, 138, 0.12); color: #FFD08A; }
+.answer-body { display: flex; gap: 12px; align-items: flex-start; }
+.answer-body .answer-text { flex: 1; margin: 0; }
+.answer-video { width: 260px; flex-shrink: 0; aspect-ratio: 4 / 3; background: #000; border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 720px) {
+  .answer-body { flex-direction: column; }
+  .answer-video { width: 100%; }
+}
 .report-card h3 { color: var(--text-2); font-size: 14px; margin: 20px 0 8px; }
 .email-card { display: flex; flex-direction: column; gap: 16px; }
 .email-card form { gap: 12px; }

@@ -14,6 +14,20 @@ Only made-up job descriptions and CVs are used, never real people's data.
 | Interview | Person 2 | Live voice interview with follow-ups ([details](app/interview/README.md)) | Done |
 | Review | Person 3 | Scores, report, PDF, feedback email after approval ([details](app/review/README.md)) | Done |
 
+## Screenshots
+
+### New Interview
+![New Interview](docs/Screnshots/new-interview.png)
+
+### Review Page
+![Review Page](docs/Screnshots/review.png)
+
+### CV Box
+![CV Box](docs/Screnshots/CV.png)
+
+### Job Description Box
+![Job Description](docs/Screnshots/JD.png).
+
 ## How it works
 
 ```mermaid
@@ -145,10 +159,32 @@ is new every time the tunnel starts, and the app asks the tunnel for it again ev
 seconds, so links never point to an old one. HTTPS also matters for the candidate page:
 browsers allow the camera and microphone only on HTTPS (or `localhost`).
 
-Through the tunnel, **only the candidate's parts work** (`/interview/…`, `/static/…`,
-`/media/…`, `/health`). The recruiter pages have no login, so from outside they answer
-403; the recruiter keeps using http://localhost:8000. Cloudflare marks every request it
-forwards (`cf-ray` header), which is how the app tells them apart.
+Through the tunnel, **the candidate's parts are open** (`/interview/…`, `/static/…`,
+`/media/…`, `/health`). The recruiter pages answer 403 from outside, and the recruiter
+keeps using http://localhost:8000. Cloudflare marks every request it forwards (`cf-ray`
+header), which is how the app tells them apart.
+
+### Let a teammate use the whole app from her laptop
+
+One laptop runs the app and the tunnel and works as the server; a teammate opens the
+recruiter pages from her own laptop, anywhere, with nothing to install.
+
+1. Make a password and put it in `.env` on the server laptop:
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(16))"
+   ```
+   ```
+   TEAM_PASSWORD=<the password>
+   ```
+2. Restart the app (`docker compose up -d app`) and start the tunnel.
+3. Find the address: `docker compose logs tunnel | grep trycloudflare`.
+4. Send the teammate the address + `/setup` and, separately, the password. Her browser
+   asks for it once; any user name works.
+
+Candidates never need the password. Without `TEAM_PASSWORD` the recruiter pages stay
+local only. The password must be at least 12 characters, and the app never writes it to
+the log. Anyone who has it can see every interview, CVs and answers included, so share
+it only with the team and pick a new one after the demo.
 
 Running the app with `uvicorn` on your Mac instead of in Docker: set
 `TUNNEL_TARGET=http://host.docker.internal:8000` and `TUNNEL_METRICS_URL=http://localhost:2000`
@@ -156,7 +192,7 @@ in `.env`, and start only the tunnel: `docker compose --profile tunnel up -d tun
 
 Stop it when you're done (`docker compose stop tunnel`): while it runs, anyone with the
 address can reach the candidate page. A quick tunnel is for demos and testing; a real
-deployment would use a named tunnel with a fixed address and a login for recruiters.
+deployment would use a named tunnel with a fixed address and a personal login for each recruiter.
 
 ## Settings
 
@@ -169,6 +205,7 @@ All settings are in `.env` (copy it from [.env.example](.env.example)). The main
 | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | where Ollama runs; a pulled model | `http://localhost:11434`; `llama3.1:8b` |
 | `STT_PROVIDER`, `TTS_PROVIDER` | speech to text; text to speech | `fake`; `piper` |
 | `PUBLIC_BASE_URL` | the start of the link in the invitation (the tunnel's address replaces it while the tunnel runs) | `http://localhost:8000` |
+| `TEAM_PASSWORD` | lets teammates use the recruiter pages through the tunnel (12+ characters) | empty: recruiter pages only on this computer |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail server | Mailpit on `localhost:1025` |
 
 ## How well it works
@@ -179,7 +216,7 @@ Each stage measures its agents on fixed, made-up cases. Results are saved in
 | What | Command | Result |
 |---|---|---|
 | Question agent, 10 job + CV pairs (7 jobs, 3 hard cases) | `python -m evals.setup.question_eval` | Groq `gpt-oss-120b`: 10/10 cases pass every check, 2.4 s each. Ollama `llama3.1:8b`: 9/10, 10.5 s each |
-| Interview classifier, 40 labelled sentences | `python -m evals.interview.classifier_eval` | see [the Interview README](app/interview/README.md#measure-it) |
+| Interview classifier, 44 labelled sentences | `python -m evals.interview.classifier_eval` | Groq `gpt-oss-120b`: 39/44 (89%), 0 errors, 0.82 s each; no request was ever saved as an answer. [Details](app/interview/README.md#evaluation) |
 | Review evaluator, 30 labelled answers | `python -m evals.review.evaluator_eval` | Dataset complete; live Groq and Ollama results require provider credentials/services |
 
 The Question agent checks: 5 questions on 5 different skills, every question about a
@@ -192,7 +229,7 @@ religion, health or nationality, and questions short enough to answer out loud.
 pytest -q
 ```
 
-The complete suite currently has 271 passing tests. Docker smoke tests require a
+The complete suite currently has 278 passing tests. Docker smoke tests require a
 running Docker Desktop/Linux engine. The repository does not require `.env` for
 tests or for the fake-provider default mode.
 

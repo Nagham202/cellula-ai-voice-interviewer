@@ -23,10 +23,10 @@ def test_every_case_is_valid():
 
 def test_the_counting_is_right():
     # The fake LLM always says "answer" (samples/fake_llm/classify.json),
-    # so only the 5 answer sentences are right
+    # so only the 9 answer sentences are right
     report = classifier_eval.summarize(classifier_eval.run_eval(classifier_eval.load_cases()))
-    assert report["accuracy"] == "5/40 (12%)"
-    assert report["per_kind"]["answer"] == "5/5"
+    assert report["accuracy"] == "9/44 (20%)"
+    assert report["per_kind"]["answer"] == "9/9"
     assert report["per_kind"]["repeat"] == "0/5"
     assert report["errors"] == 0
     assert len(report["mistakes"]) == 35
@@ -38,5 +38,12 @@ def test_a_failing_llm_counts_as_an_error_not_as_an_answer(monkeypatch):
 
     monkeypatch.setattr(classifier_eval, "ask_kind", broken)
     report = classifier_eval.summarize(classifier_eval.run_eval(classifier_eval.load_cases()))
-    assert report["accuracy"] == "0/40 (0%)"
-    assert report["errors"] == 40
+    assert report["accuracy"] == "0/44 (0%)"
+    assert report["errors"] == 44
+
+
+def test_each_model_gets_its_own_file():
+    report = {"provider": "groq", "model": "openai/gpt-oss-20b"}
+    assert classifier_eval.result_file(report).name == "interview_classifier_groq_openai-gpt-oss-20b.json"
+    report = {"provider": "ollama", "model": "qwen2.5:3b"}
+    assert classifier_eval.result_file(report).name == "interview_classifier_ollama_qwen2.5-3b.json"

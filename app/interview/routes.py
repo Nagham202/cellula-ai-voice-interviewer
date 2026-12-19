@@ -31,7 +31,7 @@ PAGE = Path(__file__).parent.parent.parent / "templates" / "interview.html"
 SHARED_FIELDS = ("questions", "answers", "status")
 
 # Said right after the candidate presses Done, while the server works on the answer
-FILLER = "Okay."
+FILLER = "One moment."
 
 
 def load_interview(token):

@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app import graph, store
 from app.config import settings
+from app.interview import stt
 from app.interview.session_store import load_session
 from app.interview.stt import FAKE_TEXT
 from app.main import app
@@ -154,3 +155,15 @@ def test_a_failing_graph_does_not_break_the_end(monkeypatch):
     assert client.post(f"/interview/{TOKEN}/end").status_code == 200
     # the answers saved by the live interview are still there
     assert store.get(record.id).status == "done"
+
+
+def test_unreadable_recording_is_treated_as_silence(monkeypatch):
+    # with a real provider the recording is decoded; "a fake recording" is not audio
+    monkeypatch.setattr(stt.speech, "stt_provider", "groq")
+    create_interview()
+    client.post(f"/interview/{TOKEN}/start")
+
+    reply = send_answer()
+
+    assert reply.status_code == 200
+    assert reply.json()["number"] == 1

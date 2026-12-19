@@ -5,7 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -13,7 +13,7 @@ from app.interview.routes import router as interview_router
 from app.llm import LLMError, LLMUnavailableError
 from app.review.routes import router as review_router
 from app.setup.routes import router as setup_router
-from app.tunnel import allowed_through_tunnel, came_through_tunnel
+from app.tunnel import allowed_through_tunnel, came_through_tunnel, has_team_password
 
 logging.basicConfig(
     level=settings.log_level,
@@ -25,10 +25,20 @@ app = FastAPI(title="AI Voice Interviewer")
 
 
 @app.middleware("http")
-async def recruiter_pages_stay_local(request: Request, call_next):
-    # the recruiter pages have no login, so through the tunnel only the candidate's parts work
+async def recruiter_pages_need_the_team_password(request: Request, call_next):
+    # through the tunnel the candidate's parts are open; recruiter pages need TEAM_PASSWORD,
+    # and without one set they don't work from outside at all
     if came_through_tunnel(request.headers) and not allowed_through_tunnel(request.url.path):
-        return JSONResponse(status_code=403, content={"detail": "Not available from outside."})
+        if not settings.team_password:
+            return JSONResponse(status_code=403, content={"detail": "Not available from outside."})
+        if not has_team_password(request.headers):
+            log.warning("Wrong or missing team password for %s", request.url.path)
+            # this header makes the browser show its own password box
+            return PlainTextResponse(
+                "The team password is needed for this page.",
+                status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="AI Interviewer team", charset="UTF-8"'},
+            )
     return await call_next(request)
 
 

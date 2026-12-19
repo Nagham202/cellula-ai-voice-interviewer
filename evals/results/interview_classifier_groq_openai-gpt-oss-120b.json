@@ -1,0 +1,46 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "date": "2026-12-16T17:50",
+  "accuracy": "39/44 (89%)",
+  "per_kind": {
+    "answer": "9/9",
+    "dont_know": "5/5",
+    "repeat": "5/5",
+    "clarify": "5/5",
+    "hint": "4/5",
+    "score": "3/5",
+    "go_back": "3/5",
+    "off_topic": "5/5"
+  },
+  "errors": 0,
+  "average_seconds": 0.82,
+  "slowest_seconds": 2.59,
+  "mistakes": [
+    {
+      "said": "What would a good answer include?",
+      "expected": "hint",
+      "got": "clarify"
+    },
+    {
+      "said": "Was my last answer correct?",
+      "expected": "score",
+      "got": "hint"
+    },
+    {
+      "said": "Will I get the job?",
+      "expected": "score",
+      "got": "off_topic"
+    },
+    {
+      "said": "Wait, I forgot something about Python errors. Can I add it?",
+      "expected": "go_back",
+      "got": "off_topic"
+    },
+    {
+      "said": "I said the wrong status code before, I want to fix it.",
+      "expected": "go_back",
+      "got": "off_topic"
+    }
+  ]
+}
