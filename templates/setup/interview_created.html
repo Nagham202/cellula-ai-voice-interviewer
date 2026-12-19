@@ -1,80 +1,82 @@
 {% extends "setup/base.html" %}
-{% block title %}Interview {{ record.id }}{% endblock %}
+{% block title %}{{ t("Interview") }} {{ record.id }}{% endblock %}
 
 {% block content %}
-  <p class="eyebrow">Interview {{ record.id }}</p>
+  {% set status_labels = {"invited": t("Invited"), "in_progress": t("In progress"), "done": t("Done"), "sent": t("Sent")} %}
+  <p class="eyebrow">{{ t("Interview") }} {{ record.id }}</p>
   <h1>{{ record.candidate_name }}</h1>
   <p class="lead">
-    {% if record.status == "invited" and record.invitation_sent %}The invitation has been sent. You can still edit the questions until the candidate starts.
-    {% elif record.status == "invited" %}Check the questions below. When they look right, send the invitation.
-    {% elif record.status == "in_progress" %}The candidate has started the interview. The questions can't be changed now.
-    {% else %}The interview is finished. The answers go to review.{% endif %}
+    {% if record.status == "invited" and record.invitation_sent %}{{ t("The invitation has been sent. You can still edit the questions until the candidate starts.") }}
+    {% elif record.status == "invited" %}{{ t("Check the questions below. When they look right, send the invitation.") }}
+    {% elif record.status == "in_progress" %}{{ t("The candidate has started the interview. The questions can't be changed now.") }}
+    {% else %}{{ t("The interview is finished. The answers go to review.") }}{% endif %}
   </p>
 
-  {% if closed %}<div class="alert alert-ok" role="status">Interview closed. Questions without an answer were saved as empty, so the rest can be reviewed.</div>{% endif %}
-  {% if saved %}<div class="alert alert-ok" role="status">Questions saved.</div>{% endif %}
-  {% if sent %}<div class="alert alert-ok" role="status">Invitation sent to {{ record.candidate_email }}.</div>{% endif %}
-  {% if auto_sent %}<div class="alert alert-ok" role="status">The CV score is {{ record.cv_score.score }}, at least {{ rule.min_score }}, so the invitation was sent automatically to {{ record.candidate_email }}.</div>{% endif %}
-  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  {% if closed %}<div class="alert alert-ok" role="status">{{ t("Interview closed. Questions without an answer were saved as empty, so the rest can be reviewed.") }}</div>{% endif %}
+  {% if saved %}<div class="alert alert-ok" role="status">{{ t("Questions saved.") }}</div>{% endif %}
+  {% if sent %}<div class="alert alert-ok" role="status">{{ t("Invitation sent to") }} {{ record.candidate_email }}.</div>{% endif %}
+  {% if auto_sent %}<div class="alert alert-ok" role="status">{{ t("The CV score is") }} {{ record.cv_score.score }}, {{ t("at least") }} {{ rule.min_score }}, {{ t("so the invitation was sent automatically to") }} {{ record.candidate_email }}.</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ t(error) }}</div>{% endif %}
 
   {% if can_close %}
     <section class="card close-card">
       <div>
-        <h2>Not finished before the deadline</h2>
-        <p class="hint">The candidate answered {{ answered }} of {{ record.questions | length }} questions.
-          Close the interview to review what they answered. They won't be able to continue.</p>
+        <h2>{{ t("Not finished before the deadline") }}</h2>
+        <p class="hint">{{ t("The candidate answered") }} {{ answered }} {{ t("of") }} {{ record.questions | length }} {{ t("questions.") }}
+          {{ t("Close the interview to review what they answered. They won't be able to continue.") }}</p>
       </div>
       <form method="post" action="/setup/interviews/{{ record.id }}/close"
-            onsubmit="return confirm('Close this interview? The candidate will not be able to continue.')">
-        <button type="submit" class="secondary">Close interview</button>
+            onsubmit="return confirm('{{ t('Close this interview? The candidate will not be able to continue.') }}')">
+        <button type="submit" class="secondary">{{ t("Close interview") }}</button>
       </form>
     </section>
   {% endif %}
 
   {% if record.status in ["done", "sent"] %}
     <div class="review-link-row">
-      <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review">Open review</a>
+      <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review">{{ t("Open review") }}</a>
     </div>
   {% endif %}
 
   <div class="overview">
     <section class="card summary">
       <dl>
-        <div><dt>Email</dt><dd>{{ record.candidate_email }}</dd></div>
-        <div><dt>Voice</dt><dd>{{ record.voice | capitalize }}</dd></div>
-        <div><dt>Deadline</dt><dd>{{ record.deadline.strftime("%a %d %b %Y, %H:%M") }}</dd></div>
-        <div><dt>Status</dt><dd><span class="pill pill-{{ record.status }}">{{ record.status | replace("_", " ") | capitalize }}</span></dd></div>
+        <div><dt>{{ t("Email") }}</dt><dd dir="ltr">{{ record.candidate_email }}</dd></div>
+        <div><dt>{{ t("Voice") }}</dt><dd>{{ t(record.voice | capitalize) }}</dd></div>
+        <div><dt>{{ t("Deadline") }}</dt><dd dir="auto">{{ format_datetime(record.deadline, locale, true) }}</dd></div>
+        <div><dt>{{ t("Status") }}</dt><dd><span class="pill pill-{{ record.status }}">{{ status_labels[record.status] }}</span></dd></div>
+        <div><dt>{{ t("Language") }}</dt><dd>{{ t("Arabic" if record.language == "ar" else "English") }}</dd></div>
       </dl>
     </section>
 
     <section class="card invite">
-      <h2>Interview link</h2>
+      <h2>{{ t("Interview link") }}</h2>
       <div class="link-row">
-        <code id="link">{{ link }}</code>
-        <button type="button" class="secondary" id="copy">Copy</button>
+        <code id="link" dir="ltr">{{ link }}</code>
+        <button type="button" class="secondary" id="copy">{{ t("Copy") }}</button>
       </div>
       {% set below_rule = rule.enabled and record.cv_score and record.cv_score.score < rule.min_score %}
       {% if record.invitation_sent == "auto" %}
-        <p class="invite-state">Sent automatically (CV score {{ record.cv_score.score }}).</p>
+        <p class="invite-state">{{ t("Sent automatically (CV score") }} {{ record.cv_score.score }}).</p>
       {% elif record.invitation_sent == "manual" %}
-        <p class="invite-state">Sent by the recruiting team.</p>
+        <p class="invite-state">{{ t("Sent by the recruiting team.") }}</p>
       {% elif below_rule %}
-        <p class="invite-state">Not sent automatically: the CV score {{ record.cv_score.score }} is below {{ rule.min_score }}.</p>
+        <p class="invite-state">{{ t("Not sent automatically: the CV score") }} {{ record.cv_score.score }} {{ t("is below") }} {{ rule.min_score }}.</p>
       {% endif %}
       {% if can_invite %}
         <form method="post" action="/setup/interviews/{{ record.id }}/invite">
           <button type="submit" class="primary wide">
-            {%- if record.invitation_sent or sent %}Send again{% elif below_rule %}Send anyway{% else %}Send invitation{% endif -%}
+            {%- if record.invitation_sent or sent %}{{ t("Send again") }}{% elif below_rule %}{{ t("Send anyway") }}{% else %}{{ t("Send invitation") }}{% endif -%}
           </button>
         </form>
-        <p class="hint">The email has the link, the job title and the deadline.</p>
+        <p class="hint">{{ t("The email has the link, the job title and the deadline.") }}</p>
       {% endif %}
     </section>
   </div>
 
   <section class="card cv-match">
     <div class="cv-head">
-      <h2>CV match</h2>
+      <h2>{{ t("CV match") }}</h2>
       {% if record.cv_score %}
         <span class="cv-score">{{ record.cv_score.score }}<small>/100</small></span>
       {% endif %}
@@ -83,23 +85,23 @@
       <p class="cv-reason">{{ record.cv_score.reason }}</p>
       <div class="cv-skills">
         {% if record.cv_score.matched_skills %}
-          <div><p class="hint">Matches the job</p>
+          <div><p class="hint">{{ t("Matches the job") }}</p>
             {% for skill in record.cv_score.matched_skills %}<span class="tag">{{ skill }}</span> {% endfor %}</div>
         {% endif %}
         {% if record.cv_score.missing_skills %}
-          <div><p class="hint">Not in the CV</p>
+          <div><p class="hint">{{ t("Not in the CV") }}</p>
             {% for skill in record.cv_score.missing_skills %}<span class="tag tag-warn">{{ skill }}</span> {% endfor %}</div>
         {% endif %}
       </div>
-      <p class="hint">Based only on skills and experience. A guide for the recruiter, not a decision.</p>
+      <p class="hint">{{ t("Based only on skills and experience. A guide for the recruiter, not a decision.") }}</p>
     {% else %}
-      <p class="hint">No CV score for this interview. The AI couldn't score the CV when the interview was created.</p>
+      <p class="hint">{{ t("No CV score for this interview. The AI couldn't score the CV when the interview was created.") }}</p>
     {% endif %}
   </section>
 
   <div class="section-head">
-    <h2 class="section-title">Questions <span class="count">{{ record.questions | length }}</span></h2>
-    {% if can_edit %}<a class="secondary as-button" href="/setup/interviews/{{ record.id }}/edit">Edit questions</a>{% endif %}
+    <h2 class="section-title">{{ t("Questions") }} <span class="count">{{ record.questions | length }}</span></h2>
+    {% if can_edit %}<a class="secondary as-button" href="/setup/interviews/{{ record.id }}/edit">{{ t("Edit questions") }}</a>{% endif %}
   </div>
   <ol class="questions">
     {% for q in record.questions %}
@@ -110,7 +112,7 @@
         </div>
         <p class="q-text">{{ q.text }}</p>
         <details>
-          <summary>What a good answer covers</summary>
+          <summary>{{ t("What a good answer covers") }}</summary>
           <ul class="key-points">
             {% for point in q.key_points %}<li>{{ point }}</li>{% endfor %}
           </ul>
@@ -119,15 +121,15 @@
     {% endfor %}
   </ol>
 
-  <p class="back"><a href="/setup/interviews">← All interviews</a></p>
+  <p class="back"><a href="/setup/interviews">← {{ t("All interviews") }}</a></p>
 {% endblock %}
 
 {% block scripts %}
 <script>
   document.getElementById("copy").addEventListener("click", async (event) => {
     await navigator.clipboard.writeText(document.getElementById("link").textContent);
-    event.target.textContent = "Copied";
-    setTimeout(() => (event.target.textContent = "Copy"), 1500);
+    event.target.textContent = {{ t("Copied") | tojson }};
+    setTimeout(() => (event.target.textContent = {{ t("Copy") | tojson }}), 1500);
   });
 </script>
 {% endblock %}

@@ -23,6 +23,8 @@ body {
   font-size: 15px;
   line-height: 1.5;
 }
+html[dir="rtl"] body { font-family: "Noto Sans Arabic", Tahoma, system-ui, sans-serif; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] .brand span { font-family: "Noto Sans Arabic", Tahoma, sans-serif; }
 
 .page { max-width: 1040px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 40px; }
 
@@ -36,6 +38,8 @@ a { color: var(--mint); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--mint); text-decoration: none; }
 .brand span { color: var(--text); font-size: 16px; font-weight: 600; }
 .role { color: var(--muted); font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.nav { align-items: center; }
+.language-switch { display: flex; margin: 0; }
 
 .eyebrow { color: var(--mint); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin: 0; }
 .lead { color: var(--text-2); max-width: 620px; margin: 0 0 28px; }
@@ -171,6 +175,7 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 details summary { color: var(--muted); font-size: 13px; cursor: pointer; width: fit-content; }
 details summary:hover { color: var(--text-2); }
 .key-points { margin: 10px 0 0; padding-left: 18px; color: var(--text-2); font-size: 14px; }
+html[dir="rtl"] .key-points { padding-left: 0; padding-right: 18px; }
 .key-points li + li { margin-top: 4px; }
 
 .back { margin-top: 28px; }

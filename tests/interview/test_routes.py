@@ -18,10 +18,11 @@ SAMPLE = Path(__file__).parent.parent.parent / "samples" / "record_after_setup.j
 TOKEN = "sample-token-a1b2c3"
 
 
-def create_interview(days_left=7):
+def create_interview(days_left=7, language="en"):
     """Save the setup sample as a new interview, with a deadline `days_left` days from now."""
     data = json.loads(SAMPLE.read_text())
     data["deadline"] = (datetime.now() + timedelta(days=days_left)).isoformat()
+    data["language"] = language
     record = InterviewRecord.model_validate(data)
     store.create(record)
     return record
@@ -41,9 +42,18 @@ def file_of(address):
 
 
 def test_the_page_is_served():
-    response = client.get(f"/interview/{TOKEN}")
+    record = create_interview()
+    response = client.get(f"/interview/{record.token}")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
+
+
+def test_candidate_page_uses_saved_language_not_browser_cookie():
+    record = create_interview(language="ar")
+    client.cookies.set("ui_language", "en")
+    response = client.get(f"/interview/{record.token}")
+    assert response.status_code == 200
+    assert '<html lang="ar" dir="rtl">' in response.text
 
 
 def test_unknown_link_cannot_start():

@@ -36,7 +36,7 @@ def build_prompt(job_text: str, cv_text: str) -> str:
     )
 
 
-def parse_questions(data) -> list[Question]:
+def parse_questions(data, language: str = "en") -> list[Question]:
     """Turn the model's JSON into exactly 5 clean questions, or raise ValueError."""
     items = data.get("questions") if isinstance(data, dict) else data
     if not isinstance(items, list):
@@ -54,7 +54,7 @@ def parse_questions(data) -> list[Question]:
         # we set the ids ourselves instead of trusting the model's numbering
         questions.append(Question(
             id=number,
-            skill=str(item.get("skill", "")).strip() or "General",
+            skill=str(item.get("skill", "")).strip() or ("عام" if language == "ar" else "General"),
             text=str(item.get("text", "")).strip(),
             key_points=key_points[:4],
         ))
@@ -63,12 +63,20 @@ def parse_questions(data) -> list[Question]:
     return questions
 
 
-def generate_questions(job_text: str, cv_text: str) -> list[Question]:
+def generate_questions(job_text: str, cv_text: str, language: str = "en") -> list[Question]:
     prompt = build_prompt(job_text, cv_text)
+    system = SYSTEM_PROMPT
+    if language == "ar":
+        system += (
+            "\n<output_language>ar</output_language>"
+            "\nWrite every question, skill name, and key point in clear Modern Standard Arabic. "
+            "Keep technical names and tools in their commonly used form. "
+            "Return the same JSON structure and exactly five questions."
+        )
     for attempt in (1, 2):
-        data = ask_llm_json(prompt, task="questions", system=SYSTEM_PROMPT)
+        data = ask_llm_json(prompt, task="questions", system=system)
         try:
-            return parse_questions(data)
+            return parse_questions(data, language)
         except (ValueError, ValidationError) as e:
             log.warning("Question agent attempt %d gave unusable questions: %s", attempt, e)
             prompt += f"\n\nYour last reply had a problem: {e}. Follow the rules and the JSON shape exactly."

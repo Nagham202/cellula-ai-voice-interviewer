@@ -19,8 +19,10 @@ from app.interview.settings import speech
 logger = logging.getLogger(__name__)
 
 VOICE_NAMES = {
-    "female": "en_US-amy-medium",
-    "male": "en_US-ryan-medium",
+    ("en", "female"): "en_US-amy-medium",
+    ("en", "male"): "en_US-ryan-medium",
+    ("ar", "female"): "ar_JO-kareem-medium",
+    ("ar", "male"): "ar_JO-kareem-medium",
 }
 
 # A little slower than normal, easier for non-native listeners.
@@ -36,11 +38,11 @@ LEADING_SILENCE = 0.4  # seconds
 
 
 @cache
-def load_voice(voice):
+def load_voice(voice, language="en"):
     """Load a voice the first time it is needed, and keep it for the whole run.
     If its files are not here yet, download them once from Piper's official voices."""
     folder = Path(speech.models_dir)
-    name = VOICE_NAMES[voice]
+    name = VOICE_NAMES[(language, voice)]
     model_file = folder / f"{name}.onnx"
     if not model_file.exists():
         logger.info("Downloading the %s voice (%s). This happens only once.", voice, name)
@@ -50,12 +52,12 @@ def load_voice(voice):
 
 
 @traceable(run_type="tool", name="text_to_speech")
-def speak(text, voice="female"):
+def speak(text, voice="female", language="en"):
     """Turn text into a wav file and return its path, like media/tts/1a2b3c4d5e6f7a8b.wav.
     The same text, voice and speed reuse the file that was made before."""
     speed = SPEEDS[voice]
     key = hashlib.sha256(
-        f"{speech.tts_provider}:{voice}:{speed.length_scale}:{LEADING_SILENCE}:{text}".encode()
+        f"{speech.tts_provider}:{language}:{voice}:{speed.length_scale}:{LEADING_SILENCE}:{text}".encode()
     ).hexdigest()[:16]
     path = Path(settings.media_dir) / "tts" / f"{key}.wav"
 
@@ -66,15 +68,15 @@ def speak(text, voice="female"):
         if speech.tts_provider == "fake":
             write_silence(temp_path)
         else:
-            write_voice(temp_path, text, voice)
+            write_voice(temp_path, text, voice, language)
         temp_path.replace(path)
 
     # The app serves settings.media_dir at /media, so this is also the file's web address
     return f"media/tts/{key}.wav"
 
 
-def write_voice(path, text, voice):
-    piper_voice = load_voice(voice)
+def write_voice(path, text, voice, language="en"):
+    piper_voice = load_voice(voice, language)
     sample_rate = piper_voice.config.sample_rate
     with wave.open(str(path), "wb") as wav_file:
         wav_file.setframerate(sample_rate)

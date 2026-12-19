@@ -1,5 +1,14 @@
 // The interview id is the last part of the page address, for example /interview/demo1
 const interviewId = location.pathname.split("/").pop();
+const interviewI18n = window.INTERVIEW_I18N || {};
+const tr = (text) => interviewI18n[text] || text;
+
+function trf(text, values) {
+  return Object.entries(values).reduce(
+    (result, [key, value]) => result.replace(`{${key}}`, value),
+    tr(text),
+  );
+}
 
 // Camera and microphone. Every screen uses the same stream.
 let stream = null;
@@ -46,24 +55,24 @@ async function turnOnDevices() {
     });
   } catch (error) {
     if (error.name === "NotAllowedError") {
-      devicesError.textContent = "The camera or microphone is blocked. Allow them from the icon in the address bar, then press Try again.";
+      devicesError.textContent = tr("The camera or microphone is blocked. Allow them from the icon in the address bar, then press Try again.");
     } else if (error.name === "NotFoundError") {
-      devicesError.textContent = "We could not find a camera or microphone. Connect one, then press Try again.";
+      devicesError.textContent = tr("We could not find a camera or microphone. Connect one, then press Try again.");
     } else {
-      devicesError.textContent = "We could not turn on the camera and microphone. Close other apps that use them, then press Try again.";
+      devicesError.textContent = tr("We could not turn on the camera and microphone. Close other apps that use them, then press Try again.");
     }
     devicesError.hidden = false;
-    devicesButton.textContent = "Try again";
+    devicesButton.textContent = tr("Try again");
     return;
   }
 
   document.getElementById("lobby-video").srcObject = stream;
   devicesButton.hidden = true;
-  setStatus("camera-status", "Working");
+  setStatus("camera-status", tr("Working"));
   watchCamera(document.getElementById("lobby-video"));
   showLevel(document.getElementById("lobby-level"), () => {
     micHeard = true;
-    setStatus("mic-status", "We can hear you");
+    setStatus("mic-status", tr("We can hear you"));
     updateStartButton();
   });
 }
@@ -124,7 +133,7 @@ function watchCamera(video) {
     }
     const covered = cameraLooksCovered(video);
     cameraWarning.hidden = !covered;
-    cameraStatus.textContent = covered ? "Looks covered" : "Working";
+    cameraStatus.textContent = tr(covered ? "Looks covered" : "Working");
     cameraStatus.className = covered ? "status warn" : "status ok";
   }, 1000);
 }
@@ -149,12 +158,12 @@ const ENDING_SECONDS = 10;
 
 // What the bottom bar says in each state
 const STATES = {
-  speaking: { ai: "Speaking", title: "Listen to the interviewer", sub: "Didn't catch it? When it's your turn, just ask the interviewer to repeat or explain." },
-  countdown: { ai: "Listening", title: "Get ready to answer", sub: "Recording starts by itself in a few seconds." },
-  recording: { ai: "Listening", title: "Your turn · Recording", sub: "Speak naturally. Press Done answering when you finish. Up to 2:00." },
-  thinking: { ai: "Thinking", title: "The interviewer is thinking", sub: "This takes a few seconds." },
-  problem: { ai: "Waiting", title: "Something went wrong", sub: "Check your internet connection, then press Try again." },
-  ending: { ai: "Finished", title: "The interview is ending", sub: "Thank you. It will close by itself in a few seconds." },
+  speaking: { ai: tr("Speaking"), title: tr("Listen to the interviewer"), sub: tr("Didn't catch it? When it's your turn, just ask the interviewer to repeat or explain.") },
+  countdown: { ai: tr("Listening"), title: tr("Get ready to answer"), sub: tr("Recording starts by itself in a few seconds.") },
+  recording: { ai: tr("Listening"), title: tr("Your turn · Recording"), sub: tr("Speak naturally. Press Done answering when you finish. Up to 2:00.") },
+  thinking: { ai: tr("Thinking"), title: tr("The interviewer is thinking"), sub: tr("This takes a few seconds.") },
+  problem: { ai: tr("Waiting"), title: tr("Something went wrong"), sub: tr("Check your internet connection, then press Try again.") },
+  ending: { ai: tr("Finished"), title: tr("The interview is ending"), sub: tr("Thank you. It will close by itself in a few seconds.") },
 };
 
 let recorder = null;
@@ -200,7 +209,7 @@ function showProgress(turn) {
   for (let i = 0; i < turn.total; i++) {
     bars.children[i].className = i < turn.number - 1 || turn.done ? "done" : i === turn.number - 1 ? "now" : "";
   }
-  const text = `Question ${turn.number} of ${turn.total}`;
+  const text = trf("Question {number} of {total}", { number: turn.number, total: turn.total });
   document.getElementById("progress-text").textContent = text;
   document.getElementById("ai-caption").textContent = text;
 }
@@ -219,7 +228,7 @@ function countDown(seconds, whenDone) {
 
 async function startInterview() {
   startButton.disabled = true;
-  startButton.textContent = "Getting ready…";
+  startButton.textContent = tr("Getting ready…");
   startError.hidden = true;
 
   let response = null;
@@ -246,17 +255,17 @@ async function startInterview() {
 
 // Say why the interview did not start. Only a connection problem is fixed by trying again.
 function showStartProblem(response, detail) {
-  startButton.textContent = "Start interview";
+  startButton.textContent = tr("Start interview");
   if (response && response.status === 404) {
-    startError.textContent = "We could not find this interview. Open the full link from your email again.";
+    startError.textContent = tr("We could not find this interview. Open the full link from your email again.");
   } else if (response && response.status === 409 && String(detail).includes("expired")) {
     // 409 means the interview can't start: either its time is over, or it already ended
-    startError.textContent = "This interview link has expired. Please contact the hiring team if you still want to interview.";
+    startError.textContent = tr("This interview link has expired. Please contact the hiring team if you still want to interview.");
   } else if (response && response.status === 409) {
-    startError.textContent = "This interview has already ended. You can close this page.";
+    startError.textContent = tr("This interview has already ended. You can close this page.");
   } else {
-    startError.textContent = "We could not start the interview. Check your internet connection, then press Try again.";
-    startButton.textContent = "Try again";
+    startError.textContent = tr("We could not start the interview. Check your internet connection, then press Try again.");
+    startButton.textContent = tr("Try again");
     startButton.disabled = false;
   }
   startError.hidden = false;
@@ -279,8 +288,8 @@ function play(turn) {
   };
   // If the voice does not load or does not play, the candidate can try again
   const playFailed = () => showProblem(
-    "The interviewer's voice did not play",
-    "Check your internet connection and your speakers, then press Try again.",
+    tr("The interviewer's voice did not play"),
+    tr("Check your internet connection and your speakers, then press Try again."),
     () => play(turn),
   );
   audio.onerror = playFailed;
@@ -326,7 +335,7 @@ function startRecording() {
 function showAnswerTime(used) {
   const time = Math.floor(used / 60) + ":" + String(used % 60).padStart(2, "0");
   document.getElementById("rec-time").textContent = time;
-  document.getElementById("status-title").textContent = "Your turn · Recording " + time;
+  document.getElementById("status-title").textContent = trf("Your turn · Recording {time}", { time });
   document.getElementById("answer-used").style.width = (used / ANSWER_SECONDS * 100) + "%";
 }
 
@@ -372,8 +381,8 @@ async function sendTurn() {
     showFinished(); // the interview was already ended, for example in another tab
   } else if (!response || !response.ok) {
     showProblem(
-      "Your answer was not sent",
-      "Check your internet connection, then press Try again. Your answer is kept, so you don't need to say it again.",
+      tr("Your answer was not sent"),
+      tr("Check your internet connection, then press Try again. Your answer is kept, so you don't need to say it again."),
       sendTurn,
     );
   } else {

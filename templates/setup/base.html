@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ locale }}" dir="{{ direction }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} · AI Interviewer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/static/setup/style.css">
 </head>
 <body>
@@ -19,9 +20,14 @@
         <span>AI Interviewer</span>
       </a>
       <nav class="nav">
-        <a class="nav-link {% block nav_list %}{% endblock %}" href="/setup/interviews">Interviews</a>
-        <a class="nav-link {% block nav_new %}{% endblock %}" href="/setup">New interview</a>
-        <a class="nav-link {% block nav_settings %}{% endblock %}" href="/setup/settings">Settings</a>
+        <a class="nav-link {% block nav_list %}{% endblock %}" href="/setup/interviews">{{ t("Interviews") }}</a>
+        <a class="nav-link {% block nav_new %}{% endblock %}" href="/setup">{{ t("New interview") }}</a>
+        <a class="nav-link {% block nav_settings %}{% endblock %}" href="/setup/settings">{{ t("Settings") }}</a>
+        <form class="language-switch" method="post" action="/language">
+          <input type="hidden" name="language" value="{{ 'en' if locale == 'ar' else 'ar' }}">
+          <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+          <button type="submit" class="secondary" aria-label="{{ t('Switch to English' if locale == 'ar' else 'Switch to Arabic') }}">{{ "English" if locale == "ar" else "العربية" }}</button>
+        </form>
       </nav>
     </header>
 
@@ -29,7 +35,7 @@
       {% block content %}{% endblock %}
     </main>
 
-    <footer class="foot">Use made-up job descriptions and CVs only, never a real person's data.</footer>
+    <footer class="foot">{{ t("Use made-up job descriptions and CVs only, never a real person's data.") }}</footer>
   </div>
   {% block scripts %}{% endblock %}
 </body>

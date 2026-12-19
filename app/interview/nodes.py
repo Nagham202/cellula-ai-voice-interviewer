@@ -21,7 +21,7 @@ def speak_questions(state: InterviewRecord) -> dict:
     questions = []
     for question in state.questions:
         if not question.audio:
-            question = question.model_copy(update={"audio": speak(question.text, state.voice)})
+            question = question.model_copy(update={"audio": speak(question.text, state.voice, state.language)})
         questions.append(question)
     return {"questions": questions}
 
@@ -33,7 +33,7 @@ def transcribe_answers(state: InterviewRecord) -> dict:
     for answer in state.answers:
         if answer.media and not answer.text and media_file(answer.media).exists():
             asked = answer.follow_up_question or question_texts[answer.question_id]
-            answer = answer.model_copy(update={"text": transcribe(media_file(answer.media), asked)})
+            answer = answer.model_copy(update={"text": transcribe(media_file(answer.media), asked, state.language)})
         answers.append(answer)
     return {"answers": answers}
 

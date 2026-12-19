@@ -8,6 +8,14 @@ that is sent only after the recruiter approves it.
 Cellula Technologies internship graduation project, built by a team of three.
 Only made-up job descriptions and CVs are used, never real people's data.
 
+## Languages
+
+Use the language button in the recruiter pages to switch the interface between
+English and Modern Standard Arabic. New interviews use the selected language for
+questions, the candidate interview, speech recognition, review content, invitation
+emails, and review PDFs. Existing interviews keep the language saved when they
+were created. Arabic interviews currently use a single Jordanian Arabic voice.
+
 | Stage | Owner | What it does | Status |
 |---|---|---|---|
 | Setup | Person 1 | Recruiter pages, Question agent, invitation email ([details](app/setup/README.md)) | Done |

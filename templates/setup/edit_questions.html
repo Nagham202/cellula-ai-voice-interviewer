@@ -1,36 +1,35 @@
 {% extends "setup/base.html" %}
-{% block title %}Edit questions{% endblock %}
+{% block title %}{{ t("Edit questions") }}{% endblock %}
 
 {% macro question_card(row, number) %}
   <li class="card question edit-card" data-card>
     <div class="q-head">
       <span class="q-number" data-number>{{ number }}</span>
-      <input class="skill-input" name="skill" value="{{ row.skill }}" placeholder="Skill, e.g. SQL" aria-label="Skill">
+      <input class="skill-input" name="skill" value="{{ row.skill }}" placeholder="{{ t('Skill, e.g. SQL') }}" aria-label="{{ t('Skill') }}" dir="auto">
       <div class="move">
-        <button type="button" class="icon-button" data-up title="Move up" aria-label="Move up">↑</button>
-        <button type="button" class="icon-button" data-down title="Move down" aria-label="Move down">↓</button>
-        <button type="button" class="icon-button danger" data-remove title="Remove question" aria-label="Remove question">✕</button>
+        <button type="button" class="icon-button" data-up title="{{ t('Move up') }}" aria-label="{{ t('Move up') }}">↑</button>
+        <button type="button" class="icon-button" data-down title="{{ t('Move down') }}" aria-label="{{ t('Move down') }}">↓</button>
+        <button type="button" class="icon-button danger" data-remove title="{{ t('Remove question') }}" aria-label="{{ t('Remove question') }}">✕</button>
       </div>
     </div>
     <label class="field">
-      <span>Question, as the interviewer will say it</span>
-      <textarea name="text" rows="2" maxlength="600" placeholder="How would you...">{{ row.text }}</textarea>
+      <span>{{ t("Question, as the interviewer will say it") }}</span>
+      <textarea name="text" rows="2" maxlength="600" placeholder="{{ t('How would you...') }}" dir="auto">{{ row.text }}</textarea>
     </label>
     <label class="field">
-      <span>What a good answer covers: one point per line</span>
-      <textarea name="key_points" rows="4" placeholder="Explains...&#10;Mentions...&#10;Gives an example of...">{{ row.key_points }}</textarea>
+      <span>{{ t("What a good answer covers: one point per line") }}</span>
+      <textarea name="key_points" rows="4" placeholder="{{ t('Explains...') }}&#10;{{ t('Mentions...') }}&#10;{{ t('Gives an example of...') }}" dir="auto">{{ row.key_points }}</textarea>
     </label>
   </li>
 {% endmacro %}
 
 {% block content %}
-  <p class="eyebrow">Interview {{ record.id }} · {{ record.candidate_name }}</p>
-  <h1>Edit questions</h1>
-  <p class="lead">Change the wording, add or remove questions, or change their order.
-    Keep {{ min_questions }} to {{ max_questions }} questions. Each needs at least one key point,
-    because the answers are scored against them.</p>
+  <p class="eyebrow">{{ t("Interview") }} {{ record.id }} · {{ record.candidate_name }}</p>
+  <h1>{{ t("Edit questions") }}</h1>
+  <p class="lead">{{ t("Change the wording, add or remove questions, or change their order.") }}
+    {{ t("Keep") }} {{ min_questions }}–{{ max_questions }} {{ t("questions. Each needs at least one key point, because the answers are scored against them.") }}</p>
 
-  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ t(error) }}</div>{% endif %}
 
   <form id="edit-questions" method="post" action="/setup/interviews/{{ record.id }}/questions"
         data-min="{{ min_questions }}" data-max="{{ max_questions }}">
@@ -38,11 +37,11 @@
       {% for row in rows %}{{ question_card(row, loop.index) }}{% endfor %}
     </ol>
 
-    <button type="button" class="add-question" id="add">+ Add a question</button>
+    <button type="button" class="add-question" id="add">+ {{ t("Add a question") }}</button>
 
     <div class="actions">
-      <a class="back-link" href="/setup/interviews/{{ record.id }}">Cancel</a>
-      <button type="submit" class="primary">Save questions</button>
+      <a class="back-link" href="/setup/interviews/{{ record.id }}">{{ t("Cancel") }}</a>
+      <button type="submit" class="primary">{{ t("Save questions") }}</button>
     </div>
   </form>
 

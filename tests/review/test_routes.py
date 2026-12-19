@@ -86,6 +86,13 @@ def test_pdf_requires_generated_review(client):
     assert response.status_code == 409
 
 
+def test_arabic_review_pdf_is_generated(client):
+    record = saved_record(language="ar")
+    response = client.get(f"/setup/interviews/{record.id}/review/pdf")
+    assert response.status_code == 200
+    assert response.content.startswith(b"%PDF")
+
+
 def test_review_generate_runs_real_graph_with_fake_llm(client):
     record = make_record(status="done")
     record = record.model_copy(update={"scores": [], "report": None, "email": None})

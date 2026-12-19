@@ -116,6 +116,18 @@ def test_full_interview_ends_with_anything_to_add_then_closing(monkeypatch):
     assert [answer["question_id"] for answer in record["answers"]] == [1, 2, 3, 4, 5]
 
 
+def test_arabic_interview_uses_arabic_opening_and_repeat_reply():
+    record = new_record()
+    record["language"] = "ar"
+    record["questions"][0]["text"] = "كيف تختبر واجهة API؟"
+    opening = interviewer.start(record)
+    assert "مرحبًا بك في المقابلة" in opening
+
+    reply = interviewer.reply(record, "هل يمكنك تكرار السؤال؟", "repeat")
+    assert reply.startswith("بالطبع، إليك السؤال مرة أخرى.")
+    assert reply.endswith("كيف تختبر واجهة API؟")
+
+
 def test_end_early_saves_empty_answers_for_the_rest(monkeypatch):
     no_follow_ups(monkeypatch)
     record = new_record()

@@ -3,12 +3,14 @@
 import logging
 import sqlite3
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.i18n import LANGUAGE_COOKIE, SUPPORTED_LANGUAGES
 from app.interview.routes import router as interview_router
 from app.llm import LLMError, LLMUnavailableError
 from app.review.routes import router as review_router
@@ -61,6 +63,29 @@ def health():
         log.exception("Health check: database not reachable")
         return JSONResponse(status_code=503, content={"status": "error", "database": "down"})
     return {"status": "ok", "llm_provider": settings.llm_provider}
+
+
+@app.post("/language")
+def set_language(language: str = Form(...), next: str = Form("/setup")):
+    if language not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=400, detail="Unsupported language")
+    target = urlsplit(next)
+    if (
+        not next.startswith("/")
+        or next.startswith("//")
+        or target.netloc
+        or "\\" in next
+        or any(ord(char) < 32 for char in next)
+    ):
+        raise HTTPException(status_code=400, detail="Invalid redirect target")
+    response = RedirectResponse(next, status_code=303)
+    response.set_cookie(
+        LANGUAGE_COOKIE,
+        language,
+        max_age=60 * 60 * 24 * 365,
+        httponly=True, samesite="lax",
+    )
+    return response
 
 
 @app.exception_handler(LLMUnavailableError)

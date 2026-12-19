@@ -20,6 +20,12 @@ def test_fake_llm_gives_a_valid_cv_score():
     assert result.matched_skills and result.reason
 
 
+def test_arabic_cv_score_uses_arabic_fake_reply():
+    result = cv_scorer.score_cv("job", "cv", language="ar")
+    assert "السيرة" in result.reason
+    assert result.matched_skills[0] == "بايثون"
+
+
 def test_prompt_contains_job_and_cv_and_is_cut():
     prompt = cv_scorer.build_prompt("JOB: FastAPI", "CV: delivery API")
     assert "JOB: FastAPI" in prompt and "CV: delivery API" in prompt

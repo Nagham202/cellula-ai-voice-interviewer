@@ -6,21 +6,25 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
-from fastapi.templating import Jinja2Templates
-from reportlab.lib.enums import TA_LEFT
+import arabic_reshaper
+from bidi.algorithm import get_display
+from reportlab.lib.enums import TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from app import graph, store
+from app.i18n import translate
 from app.llm import LLMUnavailableError
 from app.mailer import MailError, send_email
 from app.schemas import Email, InterviewRecord, Report
+from app.web import templates
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/setup/interviews", tags=["review"])
-templates = Jinja2Templates(directory=Path(__file__).parent.parent.parent / "templates")
 
 
 def _get_or_404(interview_id: str) -> InterviewRecord:
@@ -221,41 +225,67 @@ def review_pdf(interview_id: str):
         bottomMargin=2 * cm,
     )
     styles = getSampleStyleSheet()
-    styles["Heading1"].alignment = TA_LEFT
+    title = translate("AI Interview Review", record.language)
+    labels = {
+        "candidate": translate("Candidate:", record.language),
+        "interview": translate("Interview:", record.language),
+        "scores": translate("Scores", record.language),
+        "report": translate("Report", record.language),
+        "strengths": translate("Strengths", record.language),
+        "weak_points": translate("Weak points", record.language),
+        "recommendation": translate("Recommendation:", record.language),
+    }
+    if record.language == "ar":
+        _register_arabic_pdf_font()
+        for style in styles.byName.values():
+            style.fontName = "NotoArabic"
+            style.alignment = TA_RIGHT
+        styles["Title"].fontName = "NotoArabic-Bold"
+        styles["Heading1"].alignment = TA_RIGHT
+        styles["Heading2"].alignment = TA_RIGHT
+        styles["Heading3"].alignment = TA_RIGHT
+        shape = _shape_arabic
+    else:
+        styles["Heading1"].alignment = TA_LEFT
+        shape = lambda text: text
+
+    def ptext(text: str) -> str:
+        return escape(shape(text))
+
     story = [
-        Paragraph("AI Interview Review", styles["Title"]),
+        Paragraph(ptext(title), styles["Title"]),
         Spacer(1, 0.4 * cm),
-        Paragraph(f"<b>Candidate:</b> {escape(record.candidate_name)}", styles["Normal"]),
-        Paragraph(f"<b>Interview:</b> {escape(record.id)}", styles["Normal"]),
+        Paragraph(f"<b>{ptext(labels['candidate'])}</b> {ptext(record.candidate_name)}", styles["Normal"]),
+        Paragraph(f"<b>{ptext(labels['interview'])}</b> {escape(record.id)}", styles["Normal"]),
         Spacer(1, 0.5 * cm),
-        Paragraph("Scores", styles["Heading2"]),
+        Paragraph(ptext(labels["scores"]), styles["Heading2"]),
     ]
 
     questions = {question.id: question for question in record.questions}
     if record.scores:
         for score in record.scores:
             question = questions.get(score.question_id)
-            question_text = question.text if question else "Unknown question"
+            question_text = question.text if question else translate("Unknown question", record.language)
             story.append(Paragraph(
-                f"<b>Question {score.question_id} - {score.score}/5</b>",
+                f"<b>{ptext(translate('Question', record.language))} {score.question_id} - {score.score}/5</b>",
                 styles["Heading3"],
             ))
-            story.append(Paragraph(escape(question_text), styles["Normal"]))
-            story.append(Paragraph(escape(score.reason), styles["Normal"]))
+            story.append(Paragraph(ptext(question_text), styles["Normal"]))
+            story.append(Paragraph(ptext(score.reason), styles["Normal"]))
             story.append(Spacer(1, 0.25 * cm))
     else:
-        story.append(Paragraph("No scores available.", styles["Normal"]))
+        story.append(Paragraph(ptext(translate("No scores available.", record.language)), styles["Normal"]))
 
     if record.report:
-        story.append(Paragraph("Report", styles["Heading2"]))
-        story.append(Paragraph("<b>Strengths</b>", styles["Heading3"]))
+        story.append(Paragraph(ptext(labels["report"]), styles["Heading2"]))
+        story.append(Paragraph(f"<b>{ptext(labels['strengths'])}</b>", styles["Heading3"]))
         for strength in record.report.strengths:
-            story.append(Paragraph(escape(strength), styles["Normal"]))
-        story.append(Paragraph("<b>Weak points</b>", styles["Heading3"]))
+            story.append(Paragraph(ptext(strength), styles["Normal"]))
+        story.append(Paragraph(f"<b>{ptext(labels['weak_points'])}</b>", styles["Heading3"]))
         for weak_point in record.report.weak_points:
-            story.append(Paragraph(escape(weak_point), styles["Normal"]))
+            story.append(Paragraph(ptext(weak_point), styles["Normal"]))
         story.append(Paragraph(
-            f"<b>Recommendation:</b> {record.report.suggestion}",
+            f"<b>{ptext(labels['recommendation'])}</b> {ptext(translate('Next round' if record.report.suggestion == 'next round' else 'Reject', record.language))}",
             styles["Normal"],
         ))
 
@@ -270,3 +300,27 @@ def review_pdf(interview_id: str):
             )
         },
     )
+
+
+def _register_arabic_pdf_font() -> None:
+    candidates = (
+        (Path("/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"),
+         Path("/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf")),
+        (Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")),
+        (Path("C:/Windows/Fonts/arial.ttf"), Path("C:/Windows/Fonts/arialbd.ttf")),
+    )
+    for regular, bold in candidates:
+        if regular.is_file() and bold.is_file():
+            pdfmetrics.registerFont(TTFont("NotoArabic", str(regular)))
+            pdfmetrics.registerFont(TTFont("NotoArabic-Bold", str(bold)))
+            pdfmetrics.registerFontFamily(
+                "NotoArabic", normal="NotoArabic", bold="NotoArabic-Bold",
+                italic="NotoArabic", boldItalic="NotoArabic-Bold",
+            )
+            return
+    raise RuntimeError("Arabic PDF font unavailable; install Noto Sans Arabic or Arial.")
+
+
+def _shape_arabic(text: str) -> str:
+    return get_display(arabic_reshaper.reshape(text), base_dir="R")

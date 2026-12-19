@@ -29,6 +29,25 @@ REPLIES = {
     "off_topic": "Let's stay with the interview.",
     "silence": "I didn't hear an answer. Take your time.",
 }
+ARABIC_REPLIES = {
+    "repeat": "بالطبع، إليك السؤال مرة أخرى.",
+    "clarify": "حسنًا، سأعيد صياغة السؤال.",
+    "hint": "عذرًا، لا أستطيع مساعدتك في الإجابة. أخبرني بما تعرفه.",
+    "score": "لا أستطيع مشاركة أي نتائج أثناء المقابلة. سيتواصل معك فريق التوظيف بعد مراجعتها.",
+    "go_back": "لا يمكننا العودة إلى الأسئلة السابقة، لكن يمكنك إضافة أي شيء في النهاية.",
+    "off_topic": "لنبقَ ضمن موضوع المقابلة.",
+    "silence": "لم أسمع إجابة. خذ وقتك.",
+}
+ARABIC_WELCOME = (
+    "مرحبًا بك في المقابلة. سأطرح عليك {count} أسئلة. "
+    "ستبدأ عملية التسجيل بعد خمس ثوانٍ من كل سؤال. خذ وقتك وتحدث بطبيعتك. لنبدأ."
+)
+ARABIC_MOVE_ON = "لننتقل إلى السؤال التالي."
+ARABIC_ADD_ANYTHING = "كان هذا سؤالي الأخير. هل تود إضافة أي شيء قبل أن ننتهي؟"
+ARABIC_CLOSING = (
+    "شكرًا لوقتك اليوم. سيراجع فريق التوظيف مقابلتك ويتواصل معك عبر البريد الإلكتروني. "
+    "يمكنك إنهاء المقابلة الآن. إلى اللقاء."
+)
 
 MOVE_ON = "Let's move on."
 ADD_ANYTHING = "That was my last question. Before we finish, is there anything you would like to add?"
@@ -42,7 +61,8 @@ def start(record):
     record["conversation"] = []
     record["progress"] = {"index": 0, "follow_up": None, "side_turns": 0, "stage": "questions",
                           "last_answer_id": ""}
-    welcome = WELCOME.format(count=len(record["questions"]))
+    welcome_template = ARABIC_WELCOME if record.get("language") == "ar" else WELCOME
+    welcome = welcome_template.format(count=len(record["questions"]))
     return say(record, welcome + " " + record["questions"][0]["text"], "question")
 
 
@@ -51,6 +71,7 @@ def reply(record, said, kind, media=None, camera_covered=None):
     media is the recording of what they said. camera_covered is how much of that time
     the camera looked covered, from 0 (never) to 1 (all the time)."""
     p = record["progress"]
+    arabic = record.get("language") == "ar"
     record["conversation"].append({
         "role": "candidate", "text": said, "kind": kind, "media": media, "camera_covered": camera_covered,
     })
@@ -59,7 +80,7 @@ def reply(record, said, kind, media=None, camera_covered=None):
     if p["stage"] == "add_anything":
         p["stage"] = "closed"
         record["status"] = "done"
-        return say(record, CLOSING, "closing")
+        return say(record, ARABIC_CLOSING if arabic else CLOSING, "closing")
 
     if kind in ("answer", "dont_know"):
         save_answer(record, said, media, camera_covered)
@@ -71,16 +92,22 @@ def reply(record, said, kind, media=None, camera_covered=None):
     silent_twice = kind == "silence" and p["side_turns"] > 1
     if too_many or silent_twice:
         save_answer(record, "", media, camera_covered)
-        return next_step(record, "skipped", prefix=MOVE_ON)
+        move_on = ARABIC_MOVE_ON if arabic else MOVE_ON
+        return next_step(record, "skipped", prefix=move_on)
 
     if kind == "clarify":
         # The turn just before the candidate's is always the interviewer's
         last_said = record["conversation"][-2]["text"]
-        help_text = explain(current_question(record), said, last_said)
+        if arabic:
+            help_text = explain(current_question(record), said, last_said, "ar")
+        else:
+            help_text = explain(current_question(record), said, last_said)
         if help_text:
-            return say(record, "Sure. " + help_text, kind)
+            prefix = "حسنًا. " if arabic else "Sure. "
+            return say(record, prefix + help_text, kind)
 
-    text = REPLIES.get(kind, REPLIES["off_topic"])
+    replies = ARABIC_REPLIES if arabic else REPLIES
+    text = replies.get(kind, replies["off_topic"])
     return say(record, text + " " + current_question(record), kind)
 
 
@@ -101,7 +128,8 @@ def next_step(record, kind, prefix=""):
     p["index"] += 1
     if p["index"] >= len(record["questions"]):
         p["stage"] = "add_anything"
-        return say(record, (prefix + " " + ADD_ANYTHING).strip(), "add_anything")
+        final_question = ARABIC_ADD_ANYTHING if record.get("language") == "ar" else ADD_ANYTHING
+        return say(record, (prefix + " " + final_question).strip(), "add_anything")
 
     question = record["questions"][p["index"]]["text"]
     return say(record, (prefix + " " + question).strip(), "question")
@@ -112,6 +140,8 @@ def pick_follow_up(record):
     It also sees the CV, so it can ask about the candidate's own experience."""
     question = record["questions"][record["progress"]["index"]]["text"]
     answer = record["answers"][-1]["text"]
+    if record.get("language") == "ar":
+        return write_follow_up(question, answer, record["cv_text"], "ar")
     return write_follow_up(question, answer, record["cv_text"])
 
 
@@ -119,7 +149,7 @@ def current_question(record):
     """The question the candidate should be answering now."""
     p = record["progress"]
     if p["stage"] == "add_anything":
-        return ADD_ANYTHING
+        return ARABIC_ADD_ANYTHING if record.get("language") == "ar" else ADD_ANYTHING
     if p["follow_up"]:
         return p["follow_up"]
     return record["questions"][p["index"]]["text"]

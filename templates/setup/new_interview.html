@@ -1,5 +1,5 @@
 {% extends "setup/base.html" %}
-{% block title %}New interview{% endblock %}
+{% block title %}{{ t("New interview") }}{% endblock %}
 {% block nav_new %}is-on{% endblock %}
 
 {% macro document_card(number, title, field, text, placeholder) %}
@@ -8,71 +8,79 @@
       <span class="step">{{ number }}</span>
       <h2>{{ title }}</h2>
       <div class="tabs" role="tablist">
-        <button type="button" class="tab is-on" data-tab="paste" role="tab">Paste</button>
-        <button type="button" class="tab" data-tab="upload" role="tab">Upload</button>
+        <button type="button" class="tab is-on" data-tab="paste" role="tab">{{ t("Paste") }}</button>
+        <button type="button" class="tab" data-tab="upload" role="tab">{{ t("Upload") }}</button>
       </div>
     </div>
     <div class="panel" data-panel="paste">
-      <textarea name="{{ field }}_text" rows="10" placeholder="{{ placeholder }}">{{ text or '' }}</textarea>
+      <textarea name="{{ field }}_text" rows="10" dir="auto" placeholder="{{ t(placeholder) }}">{{ text or '' }}</textarea>
     </div>
     <div class="panel" data-panel="upload">
       <label class="drop">
         <input type="file" name="{{ field }}_file" accept=".pdf,.txt">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="drop-text">Drop a file here or <u>browse</u></span>
-        <span class="drop-hint">PDF or TXT, up to 2 MB</span>
+        <span class="drop-text">{{ t("Drop a file here or") }} <u>{{ t("browse") }}</u></span>
+        <span class="drop-hint">{{ t("PDF or TXT, up to 2 MB") }}</span>
       </label>
     </div>
   </section>
 {% endmacro %}
 
 {% block content %}
-  <p class="eyebrow">New interview</p>
-  <h1>Create an interview</h1>
-  <p class="lead">Add the candidate, the job description and their CV. The AI writes 5 questions
-    for you to check before anything is sent.</p>
+  <p class="eyebrow">{{ t("Recruiter") }}</p>
+  <h1>{{ t("Create an interview") }}</h1>
+  <p class="lead">{{ t("Add the candidate, the job description and their CV. The AI compares job requirements with CV evidence and writes 5 questions for you to review.") }}</p>
 
-  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ t(error) }}</div>{% endif %}
 
   <form id="new-interview" method="post" action="/setup/interviews" enctype="multipart/form-data">
+    <input type="hidden" name="language" value="{{ form.language or locale }}">
     <section class="card">
       <div class="card-head">
         <span class="step">1</span>
-        <h2>Candidate</h2>
+        <h2>{{ t("Candidate") }}</h2>
       </div>
       <div class="grid">
         <label class="field">
-          <span>Full name</span>
-          <input name="candidate_name" required autocomplete="off" value="{{ form.candidate_name or '' }}">
+          <span>{{ t("Full name") }}</span>
+          <input name="candidate_name" required autocomplete="off" dir="auto" value="{{ form.candidate_name or '' }}">
         </label>
         <label class="field">
-          <span>Email</span>
-          <input name="candidate_email" type="email" required autocomplete="off" value="{{ form.candidate_email or '' }}">
+          <span>{{ t("Email") }}</span>
+          <input name="candidate_email" type="email" required autocomplete="off" dir="ltr" value="{{ form.candidate_email or '' }}">
         </label>
-        <div class="field">
-          <span>Interviewer voice</span>
-          <div class="segmented">
-            <label><input type="radio" name="voice" value="female" {% if form.voice != 'male' %}checked{% endif %}><span>Female</span></label>
-            <label><input type="radio" name="voice" value="male" {% if form.voice == 'male' %}checked{% endif %}><span>Male</span></label>
+        {% if (form.language or locale) == "ar" %}
+          <div class="field">
+            <span>{{ t("Interviewer voice") }}</span>
+            <span class="hint">{{ t("Arabic interviewer voice") }} — {{ t("Only one Arabic voice is currently available.") }}</span>
           </div>
-        </div>
+          <input type="hidden" name="voice" value="male">
+        {% else %}
+          <div class="field">
+            <span>{{ t("Interviewer voice") }}</span>
+            <div class="segmented">
+              <label><input type="radio" name="voice" value="female" {% if form.voice != 'male' %}checked{% endif %}><span>{{ t("Female") }}</span></label>
+              <label><input type="radio" name="voice" value="male" {% if form.voice == 'male' %}checked{% endif %}><span>{{ t("Male") }}</span></label>
+            </div>
+          </div>
+        {% endif %}
         <label class="field">
-          <span>Deadline</span>
-          <input name="deadline" type="datetime-local" required value="{{ form.deadline or '' }}">
+          <span>{{ t("Deadline") }}</span>
+          <input name="deadline" type="datetime-local" required dir="ltr" value="{{ form.deadline or '' }}">
         </label>
       </div>
     </section>
 
     <div class="docs">
-      {{ document_card(2, "Job description", "job", form.job_text, "Paste the job description...") }}
-      {{ document_card(3, "CV", "cv", form.cv_text, "Paste the candidate's CV...") }}
+      {{ document_card(2, t("Job description"), "job", form.job_text, "Paste the job description...") }}
+      {{ document_card(3, t("CV"), "cv", form.cv_text, "Paste the candidate's CV...") }}
     </div>
 
     <div class="actions">
-      <p class="hint">Takes a few seconds. Nothing is sent to the candidate yet.</p>
+      <p class="hint">{{ t("Review the evidence and questions before deciding whether to send an invitation.") }}</p>
       <button type="submit" class="primary" id="create">
-        <span class="label">Generate questions</span>
-        <span class="busy">Writing questions…</span>
+        <span class="label">{{ t("Generate questions") }}</span>
+        <span class="busy">{{ t("Writing questions…") }}</span>
       </button>
     </div>
   </form>
@@ -80,6 +88,7 @@
 
 {% block scripts %}
 <script>
+  const emptyDropText = {{ (t("Drop a file here or") ~ " " ~ t("browse")) | tojson }};
   // Paste / Upload tabs. Without JavaScript both parts simply show.
   document.querySelectorAll("[data-doc]").forEach((card) => {
     card.classList.add("has-tabs");
@@ -91,7 +100,7 @@
     card.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(t.dataset.tab)));
     file.addEventListener("change", () => {
       const name = file.files[0] ? file.files[0].name : null;
-      card.querySelector(".drop-text").textContent = name || "Drop a file here or browse";
+      card.querySelector(".drop-text").textContent = name || emptyDropText;
       card.querySelector(".drop").classList.toggle("has-file", Boolean(name));
     });
     show("paste");

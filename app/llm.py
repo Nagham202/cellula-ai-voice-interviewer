@@ -33,7 +33,7 @@ def ask_llm(prompt: str, task: str, system: str = "", json_mode: bool = False) -
     provider = settings.llm_provider
     start = time.monotonic()
     if provider == "fake":
-        reply = _ask_fake(task)
+        reply = _ask_fake(task, system)
     elif provider == "groq":
         reply = _ask_groq(prompt, system, json_mode)
     else:
@@ -63,11 +63,15 @@ def _strip_code_fence(text: str) -> str:
     return text.strip()
 
 
-def _ask_fake(task: str) -> str:
-    path = FAKE_DIR / f"{task}.json"
+def _ask_fake(task: str, system: str = "") -> str:
+    language_suffix = "_ar" if "<output_language>ar</output_language>" in system else ""
+    localized_path = FAKE_DIR / f"{task}{language_suffix}.json"
+    if language_suffix and not localized_path.exists():
+        raise LLMError(f"No Arabic fake reply for task '{task}'. Add {localized_path.name} to samples/fake_llm/")
+    path = localized_path if language_suffix else FAKE_DIR / f"{task}.json"
     if not path.exists():
         raise LLMError(f"No fake reply for task '{task}'. Add {path.name} to samples/fake_llm/")
-    return path.read_text()
+    return path.read_text(encoding="utf-8")
 
 
 def _messages(prompt: str, system: str) -> list[dict]:
