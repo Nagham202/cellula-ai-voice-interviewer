@@ -82,7 +82,7 @@ def test_created_page_shows_questions_and_public_link(monkeypatch):
 def test_created_page_shows_the_cv_match():
     page = client.get(post(form()).headers["location"])
     record = store.list_all()[0]
-    assert record.cv_score.score == 4
+    assert record.cv_score.score == 80
     assert "CV match" in page.text
     assert record.cv_score.reason in page.text
     assert "Docker" in page.text

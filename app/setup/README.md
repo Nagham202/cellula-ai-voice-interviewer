@@ -68,12 +68,12 @@ least 3 key points (more than 4 are cut). Ids are set by our code, not by the mo
 the reply is broken, the agent asks once more and tells the model what was wrong. If that
 fails too, the recruiter sees "try again" and nothing half-made is saved.
 
-## The CV score
+## The CV score and the automatic invitation
 
 Right after the questions, a second small agent ([cv_scorer.py](cv_scorer.py)) checks how
-well the CV fits the job, so the recruiter sees it before sending the invitation:
+well the CV fits the job, so the recruiter sees it on the interview page:
 
-- a score from 1 to 5 (the same scale as the answer scores),
+- a score from 0 to 100,
 - up to 6 skills from the job that the CV shows, and up to 6 it doesn't,
 - one or two sentences of reason.
 
@@ -85,8 +85,19 @@ It costs one more Groq request per interview. The reply is checked and retried o
 the questions. If it still fails, the interview is saved without a CV score: the questions
 matter more, so a CV score problem never blocks an interview.
 
-Tried with Groq on the sample job: the sample CV got 4/5 (only "HTTP/REST" missing), and
-a graphic designer's CV got 1/5 with every main skill missing.
+**Automatic invitation.** On the Settings page (`/setup/settings`) the team can turn on
+"send the invitation automatically" and choose the minimum CV score (default 60, off
+until someone turns it on). When it is on and the CV score is at least the minimum, the
+invitation is sent as soon as the interview is created. The recruiter can still edit the
+questions until the candidate starts. A lower score is never rejected: the page says why
+it wasn't sent and the button becomes "Send anyway". If the automatic email fails, the
+interview is still saved and the page asks the recruiter to send it with the button. The
+setting is kept in the same SQLite file, in its own small table
+([team_settings.py](team_settings.py)).
+
+Tried with Groq on the sample job: the sample CV got 90/100 with nothing missing, and on
+the earlier 1-5 version a graphic designer's CV got the lowest score with every main
+skill missing.
 
 ## What is different from the work split, and why
 
@@ -112,9 +123,10 @@ a graphic designer's CV got 1/5 with every main skill missing.
 
 | File | What it does |
 |---|---|
-| [routes.py](routes.py) | The recruiter pages: new interview, the interview page, edit, invite, close, and the list |
+| [routes.py](routes.py) | The recruiter pages: new interview, the interview page, edit, invite, close, the list, and settings |
 | [question_agent.py](question_agent.py) | The prompt, checking the model's reply, and the retry |
 | [cv_scorer.py](cv_scorer.py) | The CV score: prompt, checking the reply, and the retry |
+| [team_settings.py](team_settings.py) | The team's settings (automatic invitation on/off, minimum CV score) |
 | [nodes.py](nodes.py) | The Setup graph's two nodes, `question_agent` then `cv_scorer` |
 | [documents.py](documents.py) | Reads an uploaded PDF (pypdf) or TXT, up to 2 MB, with clear errors for anything else |
 | [editing.py](editing.py) | Turns the edit form into clean questions, with the 3-8 rule |
@@ -127,7 +139,7 @@ a graphic designer's CV got 1/5 with every main skill missing.
 
 It creates the record: `candidate_name`, `candidate_email`, `voice`, `deadline`,
 `job_text`, `cv_text`, a random `token` for the link, and `status: invited`. After that
-it may change only `questions` (generating and editing them) and `cv_score`. One question:
+it may change only `questions` (generating and editing them) `cv_score` and `invitation_sent` (`"auto"`, `"manual"` or empty). One question:
 
 ```json
 {
@@ -142,7 +154,7 @@ it may change only `questions` (generating and editing them) and `cv_score`. One
 The CV score:
 
 ```json
-{"score": 4, "matched_skills": ["Python", "FastAPI"], "missing_skills": ["HTTP/REST"], "reason": "..."}
+{"score": 80, "matched_skills": ["Python", "FastAPI"], "missing_skills": ["Docker"], "reason": "..."}
 ```
 
 `audio` is filled later by the Interview stage. Closing an interview changes `answers`

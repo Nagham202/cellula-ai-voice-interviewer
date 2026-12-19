@@ -16,7 +16,7 @@ def record() -> InterviewRecord:
 
 def test_fake_llm_gives_a_valid_cv_score():
     result = cv_scorer.score_cv("job", "cv")
-    assert 1 <= result.score <= 5
+    assert 0 <= result.score <= 100
     assert result.matched_skills and result.reason
 
 
@@ -43,8 +43,8 @@ def test_parse_cleans_and_limits_skill_lists():
 
 
 @pytest.mark.parametrize("bad", [
-    {"score": 7, "reason": "too high"},
-    {"score": 0, "reason": "too low"},
+    {"score": 101, "reason": "too high"},
+    {"score": -5, "reason": "too low"},
     {"score": "great", "reason": "not a number"},
     {"score": 3, "reason": "  "},
     ["not", "an", "object"],
@@ -55,7 +55,7 @@ def test_parse_rejects_unusable_replies(bad):
 
 
 def test_bad_reply_is_retried_once(monkeypatch):
-    replies = iter([{"score": 9, "reason": "x"}, {"score": 2, "reason": "few skills"}])
+    replies = iter([{"score": 140, "reason": "x"}, {"score": 35, "reason": "few skills"}])
     prompts = []
 
     def fake_llm(prompt, task, system):
@@ -63,7 +63,7 @@ def test_bad_reply_is_retried_once(monkeypatch):
         return next(replies)
 
     monkeypatch.setattr(cv_scorer, "ask_llm_json", fake_llm)
-    assert cv_scorer.score_cv("job", "cv").score == 2
+    assert cv_scorer.score_cv("job", "cv").score == 35
     assert "last reply had a problem" in prompts[1]
 
 
@@ -78,4 +78,4 @@ def test_failed_cv_score_does_not_stop_setup(monkeypatch):
 def test_setup_graph_writes_questions_and_cv_score():
     result = GRAPHS["setup"].invoke(record())
     assert len(result["questions"]) == 5
-    assert result["cv_score"].score == 4
+    assert result["cv_score"].score == 80

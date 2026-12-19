@@ -1,5 +1,5 @@
 {
-  "score": 4,
+  "score": 80,
   "matched_skills": ["Python", "FastAPI", "SQL", "Git"],
   "missing_skills": ["Docker"],
   "reason": "The CV shows two years of Python and a FastAPI project that match the main skills. There is no sign of Docker or deployment experience."

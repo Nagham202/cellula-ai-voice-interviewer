@@ -15,16 +15,16 @@ Rules:
 - Judge only job-related skills, tools, experience and projects.
 - Ignore name, age, gender, nationality, religion, photo, address and gaps between jobs.
   They must not change the score.
-- Score from 1 to 5:
-  1 = almost none of the main skills, 2 = few of them, 3 = about half,
-  4 = most of them, 5 = all main skills with clear experience.
+- Score from 0 to 100:
+  0-20 = almost none of the main skills, 21-40 = few of them, 41-60 = about half,
+  61-80 = most of them, 81-100 = all main skills with clear experience.
 - matched_skills: main skills from the job that the CV clearly shows.
 - missing_skills: main skills from the job that the CV does not show.
 - Keep each skill short (1-4 words), at most 6 in each list.
 - reason: 1 or 2 plain sentences a recruiter can read quickly.
 
 Reply with JSON only, in exactly this shape:
-{"score": 4, "matched_skills": ["Python"], "missing_skills": ["Docker"], "reason": "..."}"""
+{"score": 75, "matched_skills": ["Python"], "missing_skills": ["Docker"], "reason": "..."}"""
 
 
 def build_prompt(job_text: str, cv_text: str) -> str:
@@ -48,7 +48,7 @@ def parse_cv_score(data) -> CvScore:
     try:
         score = int(data.get("score"))
     except (TypeError, ValueError):
-        raise ValueError("score must be a number from 1 to 5")
+        raise ValueError("score must be a number from 0 to 100")
     reason = str(data.get("reason", "")).strip()
     if not reason:
         raise ValueError("reason is empty")
