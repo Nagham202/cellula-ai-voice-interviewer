@@ -1,7 +1,9 @@
 import pytest
+
+import app.review.nodes as review_nodes
 from pydantic import ValidationError
 
-from app.llm import LLMError
+from app.llm import LLMError, LLMUnavailableError
 from app.review.nodes import (
     build_email_prompt,
     build_evaluation_prompt,
@@ -230,3 +232,17 @@ def test_parse_email_rejects_placeholders():
             "subject": "Interview next steps",
             "body": "Dear Sara,\n\nThank you.\n\nBest regards,\n[Your Name]",
         })
+
+
+@pytest.mark.parametrize("node", [evaluator_agent, report_writer, email_writer])
+def test_busy_ai_is_passed_on_without_retrying(node, monkeypatch):
+    calls = []
+
+    def busy(*args, **kwargs):
+        calls.append(1)
+        raise LLMUnavailableError("Groq rate limit reached")
+
+    monkeypatch.setattr(review_nodes, "ask_llm_json", busy)
+    with pytest.raises(LLMUnavailableError):
+        node(make_record())
+    assert len(calls) == 1

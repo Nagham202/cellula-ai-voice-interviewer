@@ -4,7 +4,9 @@ A free quick tunnel gets a new random https address every time it starts. cloudf
 shows that address on its metrics page, so the link in an invitation is read from there
 instead of being copied into .env by hand."""
 
+import base64
 import logging
+import secrets
 import time
 
 import httpx
@@ -13,7 +15,7 @@ from app.config import settings
 
 log = logging.getLogger(__name__)
 
-# what a candidate needs; everything else (the recruiter pages) only works on localhost
+# what a candidate needs; everything else (the recruiter pages) needs localhost or TEAM_PASSWORD
 PUBLIC_PATHS = ("/interview/", "/static/", "/media/", "/health")
 # the address changes when the tunnel restarts, so it's asked for again after this many seconds
 CHECK_AGAIN_AFTER = 30
@@ -37,6 +39,21 @@ def came_through_tunnel(headers) -> bool:
 
 def allowed_through_tunnel(path: str) -> bool:
     return path.startswith(PUBLIC_PATHS)
+
+
+def has_team_password(headers) -> bool:
+    """True if the request carries TEAM_PASSWORD as an HTTP Basic login (any user name)."""
+    if not settings.team_password:
+        return False
+    scheme, _, encoded = headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "basic":
+        return False
+    try:
+        _, _, password = base64.b64decode(encoded, validate=True).decode().partition(":")
+    except ValueError:  # not base64, or not text
+        return False
+    # compare_digest takes the same time for any wrong password, so timing gives nothing away
+    return secrets.compare_digest(password.encode(), settings.team_password.encode())
 
 
 def _tunnel_url() -> str | None:
