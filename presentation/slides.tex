@@ -79,6 +79,7 @@
   \begin{itemize}
     \item Evaluator scores each question from 1 to 5.
     \item Main and follow-up answers are combined as evidence.
+    \item Each answer's video is shown next to its text.
     \item Report writer creates strengths, weak points and recommendation.
     \item Email writer creates a draft.
     \item Recruiter edits, approves and sends.
@@ -105,7 +106,7 @@
 \begin{frame}{Evaluation}
   \begin{itemize}
     \item Setup: 10 hand-made job/CV cases.
-    \item Interview: 40 labelled classifier sentences.
+    \item Interview: 44 labelled classifier sentences.
     \item Review: 30 hand-labelled answers.
   \end{itemize}
   \vspace{8pt}
@@ -138,9 +139,32 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{Application Screenshots}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=3.1cm,keepaspectratio]{../app/interview/screenshots/lobby.png}
+
+      \small Candidate lobby
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=3.1cm,keepaspectratio]{../app/interview/screenshots/room-recording.png}
+
+      \small Interview room
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=3.1cm,keepaspectratio]{../docs/Screnshots/review.png}
+
+      \small Review page
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Testing and Deployment}
   \begin{itemize}
-    \item 271 automated tests.
+    \item 294 automated tests.
     \item Temporary database per test.
     \item Fake LLM and fake speech for CI.
     \item Docker image and Docker Compose profiles.

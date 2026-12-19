@@ -1,7 +1,7 @@
-\section{Review Stage}
-\label{sec:review}
+\chapter{Review Stage}
+\label{ch:review}
 
-\subsection{Purpose and scope}
+\section{Purpose and scope}
 
 The Review stage evaluates a completed candidate interview after the Setup and
 Interview stages have produced the question list and candidate answers. It does not
@@ -14,7 +14,7 @@ only \texttt{scores}, \texttt{report}, \texttt{email}, and \texttt{status}. This
 ownership boundary prevents review operations from overwriting setup or interview
 data.
 
-\subsection{Review architecture}
+\section{Review architecture}
 
 The Review LangGraph consists of three nodes:
 \texttt{evaluator\_agent}, \texttt{report\_writer}, and \texttt{email\_writer}.
@@ -26,7 +26,7 @@ The graph reads an interview record, saves changes through
 \texttt{run\_stage}, and compares the original and final values. It writes only fields
 that actually changed and only fields owned by Review.
 
-\subsection{Evaluator implementation}
+\section{Evaluator implementation}
 
 The evaluator groups all answer entries by question ID. A question can have a main
 answer and one follow-up answer. The evaluator sends both entries to the LLM together
@@ -49,7 +49,7 @@ the numeric range and required reason. Invalid JSON or a rejected value is retri
 Questions with no meaningful answer are assigned score 1 locally, avoiding unnecessary
 LLM calls.
 
-\subsection{Report and email generation}
+\section{Report and email generation}
 
 The report writer receives all score reasons and generates strengths, weak points,
 and a recommendation of \texttt{next round} or \texttt{reject}. It is constrained to
@@ -63,7 +63,7 @@ judgments. The result is validated as an \texttt{Email} and forced to status
 The separation of generation and approval is deliberate. A draft may be edited or
 discarded, while only recruiter approval enables sending.
 
-\subsection{Recruiter review page}
+\section{Recruiter review page}
 
 The review page is available at
 \texttt{/setup/interviews/\{id\}/review}. It presents scores and candidate answers,
@@ -74,14 +74,14 @@ The workflow is \texttt{draft $\rightarrow$ approved $\rightarrow$ sent}. Saving
 email resets it to draft. An approved email is sent only after a recruiter confirms
 the send action. A sent email is locked against editing or re-approval.
 
-\subsection{PDF output}
+\section{PDF output}
 
 The PDF endpoint uses ReportLab to generate an A4 document containing the candidate,
 interview ID, each question score and reason, strengths, weak points, and final
 recommendation. Candidate-provided text is escaped before insertion into PDF markup.
 The PDF is returned as a download rather than stored in the shared record.
 
-\subsection{Email safeguards}
+\section{Email safeguards}
 
 Sending requires:
 \begin{enumerate}
@@ -97,7 +97,7 @@ email remains approved after failure, and the interview remains \texttt{done}, a
 a safe retry. Only a successful SMTP operation sets the email and interview status to
 \texttt{sent}.
 
-\subsection{Evaluation methodology}
+\section{Evaluation methodology}
 
 The evaluator dataset contains 30 hand-labelled answers with a score from 1 to 5.
 The script measures exact accuracy, within-one accuracy, mean absolute error, accuracy
@@ -112,12 +112,12 @@ quality. Live Groq and Ollama comparisons require API credentials or a running O
 service. Provider availability and failures must be reported rather than replacing
 missing results with estimated values.
 
-\subsection{Testing and limitations}
+\section{Testing and limitations}
 
 Review tests use temporary SQLite databases and fake LLM replies. They verify node
 behavior, invalid JSON handling, route behavior, PDF responses, report editing,
 email editing, approval transitions, sent-state locking, and SMTP failure handling.
 
-The test suite is 271 tests. The remaining limitations are recruiter authentication,
+The test suite has 294 tests (190 Setup, 70 Interview, and 34 Review). The remaining limitations are recruiter authentication,
 production-scale concurrency, automatic review execution after interview completion,
 and live provider quality measurements.
