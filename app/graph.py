@@ -15,7 +15,7 @@ log = logging.getLogger(__name__)
 
 # anything else a node returns is ignored
 OWNED_FIELDS = {
-    "setup": {"questions"},
+    "setup": {"questions", "cv_score"},
     "interview": {"questions", "answers", "status"},
     "review": {"scores", "report", "email", "status"},
 }
@@ -33,7 +33,7 @@ def _chain(*nodes):
 
 
 GRAPHS = {
-    "setup": _chain(setup.question_agent),
+    "setup": _chain(setup.question_agent, setup.cv_scorer),
     "interview": _chain(
         interview.speak_questions, interview.transcribe_answers, interview.interviewer_agent
     ),

@@ -5,7 +5,8 @@
   <p class="eyebrow">Interview {{ record.id }}</p>
   <h1>{{ record.candidate_name }}</h1>
   <p class="lead">
-    {% if record.status == "invited" %}Check the questions below. When they look right, send the invitation.
+    {% if record.status == "invited" and record.invitation_sent %}The invitation has been sent. You can still edit the questions until the candidate starts.
+    {% elif record.status == "invited" %}Check the questions below. When they look right, send the invitation.
     {% elif record.status == "in_progress" %}The candidate has started the interview. The questions can't be changed now.
     {% else %}The interview is finished. The answers go to review.{% endif %}
   </p>
@@ -13,6 +14,7 @@
   {% if closed %}<div class="alert alert-ok" role="status">Interview closed. Questions without an answer were saved as empty, so the rest can be reviewed.</div>{% endif %}
   {% if saved %}<div class="alert alert-ok" role="status">Questions saved.</div>{% endif %}
   {% if sent %}<div class="alert alert-ok" role="status">Invitation sent to {{ record.candidate_email }}.</div>{% endif %}
+  {% if auto_sent %}<div class="alert alert-ok" role="status">The CV score is {{ record.cv_score.score }}, at least {{ rule.min_score }}, so the invitation was sent automatically to {{ record.candidate_email }}.</div>{% endif %}
   {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
 
   {% if can_close %}
@@ -51,14 +53,49 @@
         <code id="link">{{ link }}</code>
         <button type="button" class="secondary" id="copy">Copy</button>
       </div>
+      {% set below_rule = rule.enabled and record.cv_score and record.cv_score.score < rule.min_score %}
+      {% if record.invitation_sent == "auto" %}
+        <p class="invite-state">Sent automatically (CV score {{ record.cv_score.score }}).</p>
+      {% elif record.invitation_sent == "manual" %}
+        <p class="invite-state">Sent by the recruiting team.</p>
+      {% elif below_rule %}
+        <p class="invite-state">Not sent automatically: the CV score {{ record.cv_score.score }} is below {{ rule.min_score }}.</p>
+      {% endif %}
       {% if can_invite %}
         <form method="post" action="/setup/interviews/{{ record.id }}/invite">
-          <button type="submit" class="primary wide">{{ "Send again" if sent else "Send invitation" }}</button>
+          <button type="submit" class="primary wide">
+            {%- if record.invitation_sent or sent %}Send again{% elif below_rule %}Send anyway{% else %}Send invitation{% endif -%}
+          </button>
         </form>
         <p class="hint">The email has the link, the job title and the deadline.</p>
       {% endif %}
     </section>
   </div>
+
+  <section class="card cv-match">
+    <div class="cv-head">
+      <h2>CV match</h2>
+      {% if record.cv_score %}
+        <span class="cv-score">{{ record.cv_score.score }}<small>/100</small></span>
+      {% endif %}
+    </div>
+    {% if record.cv_score %}
+      <p class="cv-reason">{{ record.cv_score.reason }}</p>
+      <div class="cv-skills">
+        {% if record.cv_score.matched_skills %}
+          <div><p class="hint">Matches the job</p>
+            {% for skill in record.cv_score.matched_skills %}<span class="tag">{{ skill }}</span> {% endfor %}</div>
+        {% endif %}
+        {% if record.cv_score.missing_skills %}
+          <div><p class="hint">Not in the CV</p>
+            {% for skill in record.cv_score.missing_skills %}<span class="tag tag-warn">{{ skill }}</span> {% endfor %}</div>
+        {% endif %}
+      </div>
+      <p class="hint">Based only on skills and experience. A guide for the recruiter, not a decision.</p>
+    {% else %}
+      <p class="hint">No CV score for this interview. The AI couldn't score the CV when the interview was created.</p>
+    {% endif %}
+  </section>
 
   <div class="section-head">
     <h2 class="section-title">Questions <span class="count">{{ record.questions | length }}</span></h2>

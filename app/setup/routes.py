@@ -19,6 +19,7 @@ from app.setup.documents import MAX_UPLOAD_BYTES, DocumentError, read_document
 from app.setup.editing import MAX_QUESTIONS, MIN_QUESTIONS, EditError, build_questions, check_can_edit
 from app.setup.invitation import InvitationError, check_can_invite, send_invitation
 from app.setup.listing import STATUSES, list_rows
+from app.setup.team_settings import AutoInvite, load_auto_invite, save_auto_invite, should_auto_invite
 from app.tunnel import public_base_url
 
 log = logging.getLogger(__name__)
@@ -88,7 +89,11 @@ async def create_interview(
     try:
         result = GRAPHS["setup"].invoke(record)
         record = InterviewRecord.model_validate(
-            {**record.model_dump(mode="json"), "questions": to_jsonable_python(result["questions"])}
+            {
+                **record.model_dump(mode="json"),
+                "questions": to_jsonable_python(result["questions"]),
+                "cv_score": to_jsonable_python(result.get("cv_score")),
+            }
         )
     except LLMUnavailableError as e:
         log.error("Question agent: LLM unavailable: %s", e)
@@ -100,7 +105,10 @@ async def create_interview(
     store.create(record)
     log.info("Created interview %s with %d questions", record.id, len(record.questions))
     # redirect, so refreshing the page doesn't create a second interview
-    return RedirectResponse(f"/setup/interviews/{record.id}", status_code=303)
+    url = f"/setup/interviews/{record.id}"
+    if should_auto_invite(record.cv_score, load_auto_invite()):
+        url += "?auto_sent=true" if _auto_invite(record) else "?auto_failed=true"
+    return RedirectResponse(url, status_code=303)
 
 
 @router.get("/setup/interviews")
@@ -115,8 +123,13 @@ def list_interviews(request: Request, status: str = "", q: str = ""):
 
 @router.get("/setup/interviews/{interview_id}")
 def show_interview(request: Request, interview_id: str, sent: bool = False, saved: bool = False,
-                   closed: bool = False):
-    return _interview_page(request, _get_or_404(interview_id), sent=sent, saved=saved, closed=closed)
+                   closed: bool = False, auto_sent: bool = False, auto_failed: bool = False):
+    error = None
+    if auto_failed:
+        error = ("The CV score was high enough to send the invitation automatically, but the email "
+                 "could not be sent. Check the mail settings and send it with the button.")
+    return _interview_page(request, _get_or_404(interview_id), sent=sent, saved=saved, closed=closed,
+                           auto_sent=auto_sent, error=error)
 
 
 @router.post("/setup/interviews/{interview_id}/close")
@@ -181,8 +194,47 @@ def invite_candidate(request: Request, interview_id: str):
             request, record, status_code=503,
             error="The email could not be sent. Check the mail settings and try again.",
         )
+    store.update_fields(record.id, {"invitation_sent": "manual"})
     log.info("Invitation sent for interview %s", record.id)
     return RedirectResponse(f"/setup/interviews/{record.id}?sent=true", status_code=303)
+
+
+@router.get("/setup/settings")
+def settings_form(request: Request, saved: bool = False):
+    return _settings_page(request, load_auto_invite(), saved=saved)
+
+
+@router.post("/setup/settings")
+def save_settings(request: Request, auto_invite: str = Form(""), min_score: str = Form("")):
+    try:
+        rule = AutoInvite(enabled=auto_invite == "on", min_score=min_score)
+    except ValidationError:
+        return _settings_page(
+            request, load_auto_invite(), status_code=400,
+            error="The minimum CV score must be a whole number from 0 to 100.",
+        )
+    save_auto_invite(rule)
+    log.info("Auto-invite set to %s, minimum CV score %d", "on" if rule.enabled else "off", rule.min_score)
+    return RedirectResponse("/setup/settings?saved=true", status_code=303)
+
+
+def _auto_invite(record: InterviewRecord) -> bool:
+    """Send the invitation from the auto-invite rule. Returns False if it couldn't be sent."""
+    try:
+        send_invitation(record, interview_link(record))
+    except (InvitationError, MailError) as e:
+        log.error("Automatic invitation for %s not sent: %s", record.id, e)
+        return False
+    store.update_fields(record.id, {"invitation_sent": "auto"})
+    log.info("Invitation sent automatically for interview %s (CV score %d)", record.id, record.cv_score.score)
+    return True
+
+
+def _settings_page(request: Request, rule: AutoInvite, saved=False, error=None, status_code=200):
+    return templates.TemplateResponse(
+        request, "setup/settings.html",
+        {"rule": rule, "saved": saved, "error": error}, status_code=status_code,
+    )
 
 
 def _get_or_404(interview_id: str) -> InterviewRecord:
@@ -193,7 +245,7 @@ def _get_or_404(interview_id: str) -> InterviewRecord:
 
 
 def _interview_page(request: Request, record: InterviewRecord, sent=False, saved=False, closed=False,
-                    error=None, status_code=200):
+                    auto_sent=False, error=None, status_code=200):
     try:
         check_can_invite(record)
         can_invite = True
@@ -208,7 +260,8 @@ def _interview_page(request: Request, record: InterviewRecord, sent=False, saved
         request, "setup/interview_created.html",
         {"record": record, "link": interview_link(record), "sent": sent, "saved": saved,
          "error": error, "can_invite": can_invite, "can_edit": record.status == "invited",
-         "closed": closed, "can_close": can_close, "answered": answered_count(record)},
+         "closed": closed, "can_close": can_close, "answered": answered_count(record),
+         "auto_sent": auto_sent, "rule": load_auto_invite()},
         status_code=status_code,
     )
 
