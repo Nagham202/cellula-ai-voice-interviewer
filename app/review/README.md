@@ -11,7 +11,8 @@ The stage is implemented with real LLM prompts and validated JSON output. The LL
 provider is selected through `LLM_PROVIDER=fake`, `groq`, or `ollama`. Fake replies
 make tests and local demonstrations independent of API keys.
 
-The application currently has 271 passing tests, including review generation,
+The application currently has 294 passing tests (190 Setup, 70 Interview, and 34 Review),
+including review generation,
 PDF downloads, report editing, email editing, approval, sending, and SMTP failures.
 
 ## Review flow
@@ -104,7 +105,7 @@ hand-labelled answers, with a label from 1 to 5.
 
 ```bash
 python -m evals.review.evaluator_eval
-LLM_PROVIDER=groq python -m evals.review.evaluator_eval
+LLM_PROVIDER=groq python -c "import evals.review.evaluator_eval as e; e.PAUSE_SECONDS = 6; e.main()"
 LLM_PROVIDER=ollama python -m evals.review.evaluator_eval
 ```
 
