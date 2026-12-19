@@ -60,9 +60,15 @@ def _tunnel_url() -> str | None:
     if time.monotonic() - _cache["checked_at"] < CHECK_AGAIN_AFTER:
         return _cache["url"]
     _cache["checked_at"] = time.monotonic()
+    metrics = settings.tunnel_metrics_url.rstrip("/")
     try:
-        reply = httpx.get(settings.tunnel_metrics_url.rstrip("/") + "/quicktunnel", timeout=2)
-        hostname = reply.json().get("hostname")
+        hostname = httpx.get(metrics + "/quicktunnel", timeout=2).json().get("hostname")
+        # Cloudflare deletes a quick tunnel after a while, but cloudflared keeps showing its
+        # old address. /ready says whether it is really connected, so no email gets a dead link.
+        if hostname and httpx.get(metrics + "/ready", timeout=2).status_code != 200:
+            log.warning("The tunnel is not connected to Cloudflare. Restart it: "
+                        "docker compose --profile tunnel up -d --force-recreate tunnel")
+            hostname = None
     except (httpx.HTTPError, ValueError) as e:
         log.warning("Tunnel address not available, using PUBLIC_BASE_URL: %s", e)
         hostname = None

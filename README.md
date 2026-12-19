@@ -190,6 +190,11 @@ Running the app with `uvicorn` on your Mac instead of in Docker: set
 `TUNNEL_TARGET=http://host.docker.internal:8000` and `TUNNEL_METRICS_URL=http://localhost:2000`
 in `.env`, and start only the tunnel: `docker compose --profile tunnel up -d tunnel`.
 
+A quick tunnel doesn't live forever: after some time Cloudflare deletes it, even though
+the container keeps running. The app notices (cloudflared's `/ready` page) and stops putting
+that address in invitations. Before a demo, start a fresh one:
+`docker compose --profile tunnel up -d --force-recreate tunnel`.
+
 Stop it when you're done (`docker compose stop tunnel`): while it runs, anyone with the
 address can reach the candidate page. A quick tunnel is for demos and testing; a real
 deployment would use a named tunnel with a fixed address and a personal login for each recruiter.
