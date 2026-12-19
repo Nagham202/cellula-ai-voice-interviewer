@@ -290,3 +290,13 @@ a.table-row:hover { background: var(--surface-2); }
   margin-bottom: 20px; border-color: rgba(255, 196, 107, 0.35); background: rgba(255, 196, 107, 0.06);
 }
 .close-card h2 { color: #FFD08A; margin-bottom: 4px; }
+
+.cv-match { margin-bottom: 36px; }
+.cv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.cv-head h2 { margin: 0; }
+.cv-score { font-size: 32px; font-weight: 600; color: var(--mint); }
+.cv-score small { font-size: 16px; color: var(--muted); font-weight: 400; }
+.cv-reason { margin: 12px 0 18px; }
+.cv-skills { display: grid; gap: 14px; margin-bottom: 14px; }
+.cv-skills .hint { margin: 0 0 8px; }
+.cv-skills .tag { display: inline-block; margin-bottom: 6px; }

@@ -68,6 +68,26 @@ least 3 key points (more than 4 are cut). Ids are set by our code, not by the mo
 the reply is broken, the agent asks once more and tells the model what was wrong. If that
 fails too, the recruiter sees "try again" and nothing half-made is saved.
 
+## The CV score
+
+Right after the questions, a second small agent ([cv_scorer.py](cv_scorer.py)) checks how
+well the CV fits the job, so the recruiter sees it before sending the invitation:
+
+- a score from 1 to 5 (the same scale as the answer scores),
+- up to 6 skills from the job that the CV shows, and up to 6 it doesn't,
+- one or two sentences of reason.
+
+The prompt tells the model to judge only job skills and experience, and to ignore name,
+age, gender, nationality, religion, photo, address and gaps between jobs. The page says
+it is a guide for the recruiter, not a decision.
+
+It costs one more Groq request per interview. The reply is checked and retried once, like
+the questions. If it still fails, the interview is saved without a CV score: the questions
+matter more, so a CV score problem never blocks an interview.
+
+Tried with Groq on the sample job: the sample CV got 4/5 (only "HTTP/REST" missing), and
+a graphic designer's CV got 1/5 with every main skill missing.
+
 ## What is different from the work split, and why
 
 | What | Why |
@@ -94,7 +114,8 @@ fails too, the recruiter sees "try again" and nothing half-made is saved.
 |---|---|
 | [routes.py](routes.py) | The recruiter pages: new interview, the interview page, edit, invite, close, and the list |
 | [question_agent.py](question_agent.py) | The prompt, checking the model's reply, and the retry |
-| [nodes.py](nodes.py) | The Setup graph's one node, `question_agent` |
+| [cv_scorer.py](cv_scorer.py) | The CV score: prompt, checking the reply, and the retry |
+| [nodes.py](nodes.py) | The Setup graph's two nodes, `question_agent` then `cv_scorer` |
 | [documents.py](documents.py) | Reads an uploaded PDF (pypdf) or TXT, up to 2 MB, with clear errors for anything else |
 | [editing.py](editing.py) | Turns the edit form into clean questions, with the 3-8 rule |
 | [invitation.py](invitation.py) | The invitation email, and when it may be sent |
@@ -106,7 +127,7 @@ fails too, the recruiter sees "try again" and nothing half-made is saved.
 
 It creates the record: `candidate_name`, `candidate_email`, `voice`, `deadline`,
 `job_text`, `cv_text`, a random `token` for the link, and `status: invited`. After that
-it may change only `questions` (generating and editing them). One question:
+it may change only `questions` (generating and editing them) and `cv_score`. One question:
 
 ```json
 {
@@ -116,6 +137,12 @@ it may change only `questions` (generating and editing them). One question:
   "key_points": ["...", "...", "..."],
   "audio": null
 }
+```
+
+The CV score:
+
+```json
+{"score": 4, "matched_skills": ["Python", "FastAPI"], "missing_skills": ["HTTP/REST"], "reason": "..."}
 ```
 
 `audio` is filled later by the Interview stage. Closing an interview changes `answers`

@@ -13,6 +13,9 @@ def temp_storage(tmp_path, monkeypatch):
     # a tunnel or team password in someone's .env must not change what the tests see
     monkeypatch.setattr(settings, "tunnel_metrics_url", "")
     monkeypatch.setattr(settings, "team_password", "")
+    # same for a real mail login, or the email tests would expect Gmail
+    monkeypatch.setattr(settings, "smtp_user", "")
+    monkeypatch.setattr(settings, "smtp_password", "")
     # and fake speech, so no test downloads voices or calls Groq
     monkeypatch.setattr(speech, "stt_provider", "fake")
     monkeypatch.setattr(speech, "tts_provider", "fake")

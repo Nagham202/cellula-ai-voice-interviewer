@@ -30,6 +30,14 @@ class Answer(BaseModel):
     camera_covered: float | None = Field(default=None, ge=0, le=1)
 
 
+class CvScore(BaseModel):
+    # how well the CV fits the job, before the interview
+    score: int = Field(ge=1, le=5)
+    matched_skills: list[str] = []
+    missing_skills: list[str] = []
+    reason: str
+
+
 class Score(BaseModel):
     question_id: int
     score: int = Field(ge=1, le=5)
@@ -61,6 +69,7 @@ class InterviewRecord(BaseModel):
     job_text: str
     cv_text: str
     questions: list[Question] = []
+    cv_score: CvScore | None = None
     # Interview
     answers: list[Answer] = []
     # Review

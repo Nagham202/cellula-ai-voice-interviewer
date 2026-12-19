@@ -60,6 +60,31 @@
     </section>
   </div>
 
+  <section class="card cv-match">
+    <div class="cv-head">
+      <h2>CV match</h2>
+      {% if record.cv_score %}
+        <span class="cv-score">{{ record.cv_score.score }}<small>/5</small></span>
+      {% endif %}
+    </div>
+    {% if record.cv_score %}
+      <p class="cv-reason">{{ record.cv_score.reason }}</p>
+      <div class="cv-skills">
+        {% if record.cv_score.matched_skills %}
+          <div><p class="hint">Matches the job</p>
+            {% for skill in record.cv_score.matched_skills %}<span class="tag">{{ skill }}</span> {% endfor %}</div>
+        {% endif %}
+        {% if record.cv_score.missing_skills %}
+          <div><p class="hint">Not in the CV</p>
+            {% for skill in record.cv_score.missing_skills %}<span class="tag tag-warn">{{ skill }}</span> {% endfor %}</div>
+        {% endif %}
+      </div>
+      <p class="hint">Based only on skills and experience. A guide for the recruiter, not a decision.</p>
+    {% else %}
+      <p class="hint">No CV score for this interview. The AI couldn't score the CV when the interview was created.</p>
+    {% endif %}
+  </section>
+
   <div class="section-head">
     <h2 class="section-title">Questions <span class="count">{{ record.questions | length }}</span></h2>
     {% if can_edit %}<a class="secondary as-button" href="/setup/interviews/{{ record.id }}/edit">Edit questions</a>{% endif %}

@@ -88,7 +88,11 @@ async def create_interview(
     try:
         result = GRAPHS["setup"].invoke(record)
         record = InterviewRecord.model_validate(
-            {**record.model_dump(mode="json"), "questions": to_jsonable_python(result["questions"])}
+            {
+                **record.model_dump(mode="json"),
+                "questions": to_jsonable_python(result["questions"]),
+                "cv_score": to_jsonable_python(result.get("cv_score")),
+            }
         )
     except LLMUnavailableError as e:
         log.error("Question agent: LLM unavailable: %s", e)

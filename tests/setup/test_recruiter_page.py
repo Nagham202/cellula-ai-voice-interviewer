@@ -79,6 +79,27 @@ def test_created_page_shows_questions_and_public_link(monkeypatch):
     assert record.questions[0].text in page.text
 
 
+def test_created_page_shows_the_cv_match():
+    page = client.get(post(form()).headers["location"])
+    record = store.list_all()[0]
+    assert record.cv_score.score == 4
+    assert "CV match" in page.text
+    assert record.cv_score.reason in page.text
+    assert "Docker" in page.text
+
+
+def test_interview_is_still_created_when_cv_scoring_fails(monkeypatch):
+    def broken(*args, **kwargs):
+        raise llm.LLMError("no valid JSON")
+
+    monkeypatch.setattr("app.setup.cv_scorer.ask_llm_json", broken)
+    page = client.get(post(form()).headers["location"])
+    record = store.list_all()[0]
+    assert len(record.questions) == 5
+    assert record.cv_score is None
+    assert "No CV score" in page.text
+
+
 def test_cv_can_be_uploaded_as_pdf():
     pdf = make_pdf("Sara knows FastAPI and pytest")
     response = post(form(cv_text=""), files={"cv_file": ("cv.pdf", pdf, "application/pdf")})
