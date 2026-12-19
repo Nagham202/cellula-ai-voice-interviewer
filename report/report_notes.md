@@ -65,6 +65,7 @@ Raw notes for `report/sections/setup.tex`: decisions, results, problems.
 - Tunnel, tested for real in both modes (app in Docker, and uvicorn on the Mac): from outside, `/health`, `/interview/<token>` and the static files answered 200, `/setup` and `/docs` 403; the candidate's start request worked through the tunnel (200 in 4.7 s) and the question audio played; the invitation link on the recruiter page used the tunnel address. 189 tests pass (15 new). After stopping, the address answered 530 (gone).
 - Interview list: 227 tests pass (19 new). Screenshots with 6 sample interviews in every state, at desktop and phone width.
 - Close interview: 243 tests pass (16 new: who can be closed, answers kept and the rest filled, only interview fields change, candidate can't continue, refused too early, a failing graph leaves the interview untouched). Real run on a temporary database: 2 of 5 answered, closed, status done.
+- Bonus, laptop as server (19 Dec): the app ran in Docker on my Mac with the Cloudflare quick tunnel and `TEAM_PASSWORD`. A teammate opened the tunnel address from their own laptop, logged in with the team password and used the recruiter pages; it worked. Nothing to install on their side.
 
 ## Problems
 
