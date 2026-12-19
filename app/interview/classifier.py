@@ -59,13 +59,27 @@ def ask_kind(said, question):
     return Kind.model_validate(reply).kind
 
 
+ARABIC_RULES = RULES + """
+
+<output_language>ar</output_language>
+The candidate speaks Modern Standard Arabic. Interpret Arabic replies using the same categories.
+Reply with the same JSON structure. Do not translate or rewrite the candidate's words.
+"""
+
+
 @traceable(name="classify")
-def classify(said, question):
+def classify(said, question, language="en"):
     """Return the kind of what the candidate said, for example 'answer' or 'repeat'."""
     if not said.strip():
         return "silence"
     try:
-        return ask_kind(said, question)
+        system = ARABIC_RULES if language == "ar" else RULES
+        reply = ask_llm_json(
+            PROMPT.format(question=question, said=said),
+            task="classify",
+            system=system,
+        )
+        return Kind.model_validate(reply).kind
     except Exception as error:
         # If the LLM is down or replies badly, count it as an answer,
         # so the interview keeps going and nothing the candidate said is lost.

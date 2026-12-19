@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 Status = Literal["invited", "in_progress", "done", "sent"]
 Voice = Literal["male", "female"]
+Language = Literal["en", "ar"]
 
 
 class Question(BaseModel):
@@ -65,6 +66,7 @@ class InterviewRecord(BaseModel):
     candidate_name: str
     candidate_email: str
     voice: Voice = "female"
+    language: Language = "en"
     deadline: datetime
     job_text: str
     cv_text: str

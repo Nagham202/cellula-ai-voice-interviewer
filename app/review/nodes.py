@@ -113,16 +113,19 @@ def evaluate_answer(
         return Score(
             question_id=question.id,
             score=1,
-            reason="No answer was provided.",
+            reason="لم يتم تقديم إجابة." if state.language == "ar" else "No answer was provided.",
         )
 
     prompt = build_evaluation_prompt(state, question, answer_entries)
+    system = EVALUATOR_SYSTEM_PROMPT
+    if state.language == "ar":
+        system += "\n<output_language>ar</output_language>\nWrite the score reason in clear Modern Standard Arabic. Keep the score as an integer from 1 to 5."
     for attempt in (1, 2):
         try:
             data = ask_llm_json(
                 prompt,
                 task="score",
-                system=EVALUATOR_SYSTEM_PROMPT,
+                system=system,
             )
             return parse_score(question.id, data)
         except LLMUnavailableError:
@@ -201,12 +204,19 @@ def parse_report(data) -> Report:
 def report_writer(state: InterviewRecord) -> dict:
     """Write a validated internal report from the evaluator's scores."""
     prompt = build_report_prompt(state)
+    system = REPORT_SYSTEM_PROMPT
+    if state.language == "ar":
+        system += (
+            "\n<output_language>ar</output_language>"
+            "\nWrite strengths and weak points in clear Modern Standard Arabic. "
+            "The suggestion must still be exactly 'next round' or 'reject'."
+        )
     for attempt in (1, 2):
         try:
             data = ask_llm_json(
                 prompt,
                 task="report",
-                system=REPORT_SYSTEM_PROMPT,
+                system=system,
             )
             return {"report": parse_report(data)}
         except LLMUnavailableError:
@@ -286,12 +296,16 @@ def parse_email(data) -> Email:
 def email_writer(state: InterviewRecord) -> dict:
     """Write a recruiter-reviewable candidate email draft."""
     prompt = build_email_prompt(state)
+    system = EMAIL_SYSTEM_PROMPT
+    if state.language == "ar":
+        system = system.replace('"The Hiring Team"', '"فريق التوظيف"')
+        system += "\n<output_language>ar</output_language>\nWrite the subject and body in clear Modern Standard Arabic."
     for attempt in (1, 2):
         try:
             data = ask_llm_json(
                 prompt,
                 task="email",
-                system=EMAIL_SYSTEM_PROMPT,
+                system=system,
             )
             return {"email": parse_email(data)}
         except LLMUnavailableError:

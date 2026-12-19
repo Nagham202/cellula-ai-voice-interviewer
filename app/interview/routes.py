@@ -10,12 +10,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, Request, UploadFile
 from langsmith import trace
 
 from app import graph, store
 from app.config import settings
+from app.web import templates
 from app.interview.classifier import classify
 from app.interview.interviewer import current_question, end_early, reply, start
 from app.interview.session_store import load_session, save_session
@@ -24,8 +24,6 @@ from app.interview.tts import speak
 
 router = APIRouter(prefix="/interview", tags=["interview"])
 logger = logging.getLogger(__name__)
-
-PAGE = Path(__file__).parent.parent.parent / "templates" / "interview.html"
 
 # The only fields of the shared record this stage may change (OWNED_FIELDS in app/graph.py)
 SHARED_FIELDS = ("questions", "answers", "status")
@@ -85,7 +83,7 @@ def spoken(interview, text):
     """Turn the interviewer's words into audio, and tell the page where we are."""
     p = interview["progress"]
     return {
-        "audio_url": "/" + speak(text, interview["voice"]),
+        "audio_url": "/" + speak(text, interview["voice"], interview["language"]),
         "number": min(p["index"] + 1, len(interview["questions"])),
         "total": len(interview["questions"]),
         "done": interview["status"] == "done",
@@ -107,9 +105,13 @@ def save_recording(interview, file):
 
 
 @router.get("/{token}")
-def interview_page(token: str):
+def interview_page(request: Request, token: str):
     """The candidate's page. The page reads the token from its own address."""
-    return FileResponse(PAGE)
+    record = store.get_by_token(token)
+    if record is None:
+        return templates.TemplateResponse(request, "interview.html", {"record": None})
+    request.state.locale_override = record.language
+    return templates.TemplateResponse(request, "interview.html", {"record": record})
 
 
 @router.post("/{token}/start")
@@ -126,7 +128,8 @@ def start_interview(token: str):
         raise HTTPException(status_code=409, detail="The interview is already finished")
     save_interview(interview)
     response = spoken(interview, text)
-    response["filler_url"] = "/" + speak(FILLER, interview["voice"])
+    filler = "لحظة من فضلك." if interview["language"] == "ar" else FILLER
+    response["filler_url"] = "/" + speak(filler, interview["voice"], interview["language"])
     return response
 
 
@@ -151,9 +154,9 @@ def take_turn(token: str, file: UploadFile, background_tasks: BackgroundTasks,
         # Time each step, to see where the waiting comes from
         question = current_question(interview)
         begin = time.perf_counter()
-        said = transcribe(path, question)
+        said = transcribe(path, question, interview["language"])
         heard_at = time.perf_counter()
-        kind = classify(said, question)
+        kind = classify(said, question, interview["language"])
         sorted_at = time.perf_counter()
         text = reply(interview, said, kind, media, camera_covered)
         interview["progress"]["last_answer_id"] = answer_id

@@ -63,10 +63,18 @@ def parse_cv_score(data) -> CvScore:
         raise ValueError(str(e)) from e
 
 
-def score_cv(job_text: str, cv_text: str) -> CvScore:
+def score_cv(job_text: str, cv_text: str, language: str = "en") -> CvScore:
     prompt = build_prompt(job_text, cv_text)
+    system = SYSTEM_PROMPT
+    if language == "ar":
+        system += (
+            "\n<output_language>ar</output_language>"
+            "\nWrite the reason, matched skills, and missing skills in clear Modern Standard Arabic. "
+            "Keep technical names and tools in their commonly used form. "
+            "Return the same JSON structure."
+        )
     for attempt in (1, 2):
-        data = ask_llm_json(prompt, task="cv_score", system=SYSTEM_PROMPT)
+        data = ask_llm_json(prompt, task="cv_score", system=system)
         try:
             return parse_cv_score(data)
         except ValueError as e:

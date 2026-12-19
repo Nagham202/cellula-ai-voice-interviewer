@@ -67,6 +67,26 @@ def test_create_with_pasted_text_saves_record_with_questions():
     assert record.job_text == "Junior Python developer"
 
 
+def test_new_interview_uses_the_selected_language_and_arabic_fake_questions():
+    test_client = TestClient(app)
+    test_client.post("/language", data={"language": "ar"})
+    response = test_client.post(
+        "/setup/interviews",
+        data=form(language="ar"),
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    interview_id = response.headers["location"].rsplit("/", 1)[-1]
+    record = store.get(interview_id)
+    assert record.language == "ar"
+    assert "كيف تتعامل" in record.questions[0].text
+    assert "تُظهر السيرة الذاتية" in record.cv_score.reason
+    page = test_client.get(response.headers["location"])
+    assert "توافق السيرة الذاتية" in page.text
+    assert "الإعدادات" in page.text
+    assert "إعدادات الفريق" in test_client.get("/setup/settings").text
+
+
 def test_created_page_shows_questions_and_public_link(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "public_base_url", "https://example.trycloudflare.com/")

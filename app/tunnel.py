@@ -38,7 +38,7 @@ def came_through_tunnel(headers) -> bool:
 
 
 def allowed_through_tunnel(path: str) -> bool:
-    return path.startswith(PUBLIC_PATHS)
+    return path == "/language" or path.startswith(PUBLIC_PATHS)
 
 
 def has_team_password(headers) -> bool:

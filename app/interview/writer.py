@@ -84,12 +84,15 @@ class Clarified(BaseModel):
 
 
 @traceable(name="write_follow_up")
-def write_follow_up(question, answer, cv=""):
+def write_follow_up(question, answer, cv="", language="en"):
     """Return one follow-up question about the answer, or None if it is not needed.
     cv is the candidate's CV, so the follow-up can link the answer to their own experience."""
     prompt = FOLLOW_UP_PROMPT.format(question=question, cv=cv[:MAX_CV_CHARS] or "(no CV)", answer=answer)
     try:
-        reply = ask_llm_json(prompt, task="follow_up", system=FOLLOW_UP_RULES)
+        system = FOLLOW_UP_RULES
+        if language == "ar":
+            system += "\n<output_language>ar</output_language>\nWrite the follow-up in clear Modern Standard Arabic."
+        reply = ask_llm_json(prompt, task="follow_up", system=system)
         result = FollowUp.model_validate(reply)
     except Exception as error:
         logger.warning("Follow-up failed, skipping it: %s", error)
@@ -102,12 +105,15 @@ def write_follow_up(question, answer, cv=""):
 
 
 @traceable(name="explain")
-def explain(question, request, last_said):
+def explain(question, request, last_said, language="en"):
     """Help the candidate understand the question, answering what they asked about it.
     Returns None if the LLM fails, so the question is simply asked again."""
     try:
+        system = CLARIFY_RULES
+        if language == "ar":
+            system += "\n<output_language>ar</output_language>\nExplain in clear Modern Standard Arabic, without changing the question's meaning."
         reply = ask_llm_json(CLARIFY_PROMPT.format(question=question, last_said=last_said, request=request),
-                             task="clarify", system=CLARIFY_RULES)
+                             task="clarify", system=system)
         result = Clarified.model_validate(reply)
     except Exception as error:
         logger.warning("Clarify failed, repeating the question: %s", error)

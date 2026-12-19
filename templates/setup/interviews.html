@@ -1,20 +1,20 @@
 {% extends "setup/base.html" %}
-{% block title %}Interviews{% endblock %}
+{% block title %}{{ t("Interviews") }}{% endblock %}
 {% block nav_list %}is-on{% endblock %}
 
-{% set labels = {"": "All", "invited": "Invited", "in_progress": "In progress", "done": "Done", "sent": "Sent"} %}
+{% set labels = {"": t("All"), "invited": t("Invited"), "in_progress": t("In progress"), "done": t("Done"), "sent": t("Sent")} %}
 
 {% block content %}
   <div class="page-head">
     <div>
-      <p class="eyebrow">Recruiter</p>
-      <h1>Interviews</h1>
+      <p class="eyebrow">{{ t("Recruiter") }}</p>
+      <h1>{{ t("Interviews") }}</h1>
     </div>
-    <a class="primary as-button" href="/setup">+ New interview</a>
+    <a class="primary as-button" href="/setup">+ {{ t("New interview") }}</a>
   </div>
 
   <div class="toolbar">
-    <nav class="filters" aria-label="Filter by status">
+    <nav class="filters" aria-label="{{ t('Filter by status') }}">
       {% for key in [""] + statuses %}
         <a class="filter {% if status == key %}is-on{% endif %}"
            href="/setup/interviews?{% if key %}status={{ key }}{% endif %}{% if q %}{{ '&' if key }}q={{ q | urlencode }}{% endif %}">
@@ -24,17 +24,17 @@
     </nav>
     <form class="search" method="get" action="/setup/interviews">
       {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
-      <input type="search" name="q" value="{{ q }}" placeholder="Search name, email or job" aria-label="Search">
+      <input type="search" name="q" value="{{ q }}" placeholder="{{ t('Search name, email or job') }}" aria-label="{{ t('Search') }}">
     </form>
   </div>
 
   {% if rows %}
     <div class="table" role="table">
       <div class="table-row table-head" role="row">
-        <span role="columnheader">Candidate</span>
-        <span role="columnheader">Job</span>
-        <span role="columnheader">Deadline</span>
-        <span role="columnheader">Status</span>
+        <span role="columnheader">{{ t("Candidate") }}</span>
+        <span role="columnheader">{{ t("Job") }}</span>
+        <span role="columnheader">{{ t("Deadline") }}</span>
+        <span role="columnheader">{{ t("Status") }}</span>
       </div>
       {% for row in rows %}
         <a class="table-row" role="row" href="/setup/interviews/{{ row.id }}">
@@ -44,7 +44,7 @@
           </span>
           <span class="cell-job" role="cell">{{ row.job }}</span>
           <span class="cell-deadline" role="cell">
-            {{ row.deadline.strftime("%d %b %Y, %H:%M") }}
+            {{ format_datetime(row.deadline, locale) }}
             {% if row.attention %}<small class="warn">{{ row.attention }}</small>{% endif %}
           </span>
           <span role="cell"><span class="pill pill-{{ row.status }}">{{ labels[row.status] }}</span></span>
@@ -53,15 +53,15 @@
     </div>
   {% elif counts.all == 0 %}
     <div class="card empty">
-      <h2>No interviews yet</h2>
-      <p class="hint">Create the first one: add a candidate, a job description and their CV.</p>
-      <a class="primary as-button" href="/setup">+ New interview</a>
+      <h2>{{ t("No interviews yet") }}</h2>
+      <p class="hint">{{ t("Create the first one: add a candidate, a job description and their CV.") }}</p>
+      <a class="primary as-button" href="/setup">+ {{ t("New interview") }}</a>
     </div>
   {% else %}
     <div class="card empty">
-      <h2>Nothing matches</h2>
-      <p class="hint">Try another search or status.</p>
-      <a class="secondary as-button" href="/setup/interviews">Show all interviews</a>
+      <h2>{{ t("Nothing matches") }}</h2>
+      <p class="hint">{{ t("Try another search or status.") }}</p>
+      <a class="secondary as-button" href="/setup/interviews">{{ t("Show all interviews") }}</a>
     </div>
   {% endif %}
 {% endblock %}

@@ -20,6 +20,7 @@ from app.interview.settings import speech
 logger = logging.getLogger(__name__)
 
 FAKE_TEXT = "I built a small web app with Python and FastAPI, and I wrote tests for it."
+FAKE_TEXT_AR = "أنشأت تطبيق ويب صغيرًا باستخدام Python وFastAPI وكتبت اختبارات له."
 
 
 @cache
@@ -29,10 +30,11 @@ def groq_client():
 
 
 @cache
-def local_model():
+def local_model(language):
     """Loaded the first time it is needed, then kept for the whole run.
     The model is downloaded once into the models folder."""
-    return WhisperModel("small.en", device="cpu", compute_type="int8", download_root=speech.models_dir)
+    model_name = "small.en" if language == "en" else "small"
+    return WhisperModel(model_name, device="cpu", compute_type="int8", download_root=speech.models_dir)
 
 
 def has_speech(audio_path):
@@ -48,11 +50,11 @@ def has_speech(audio_path):
 
 
 @traceable(run_type="tool", name="speech_to_text")
-def transcribe(audio_path, question=None):
+def transcribe(audio_path, question=None, language="en"):
     """Turn the candidate's recorded answer into text.
     The question is given as context, so technical words come out right."""
     if speech.stt_provider == "fake":
-        return FAKE_TEXT
+        return FAKE_TEXT_AR if language == "ar" else FAKE_TEXT
     if not has_speech(audio_path):
         return ""
 
@@ -61,15 +63,15 @@ def transcribe(audio_path, question=None):
             result = groq_client().audio.transcriptions.create(
                 file=(Path(audio_path).name, f.read()),
                 model="whisper-large-v3-turbo",
-                language="en",
+                language=language,
                 prompt=question or "",
                 temperature=0,
             )
         return result.text.strip()
 
-    segments, info = local_model().transcribe(
+    segments, info = local_model(language).transcribe(
         str(audio_path),
-        language="en",
+        language=language,
         initial_prompt=question,
         vad_filter=True,
         beam_size=1,

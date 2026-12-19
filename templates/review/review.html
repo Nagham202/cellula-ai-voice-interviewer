@@ -1,142 +1,142 @@
 {% extends "setup/base.html" %}
-{% block title %}Review {{ record.id }}{% endblock %}
+{% block title %}{{ t("Review") }} {{ record.id }}{% endblock %}
 
 {% block content %}
-  <p class="eyebrow">Candidate review</p>
+  <p class="eyebrow">{{ t("Candidate review") }}</p>
   <h1>{{ record.candidate_name }}</h1>
-  <p class="lead">Review the scores, edit the report email, and approve it before sending.</p>
+  <p class="lead">{{ t("Review the scores, edit the report email, and approve it before sending.") }}</p>
 
-  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
-  {% if generated %}<div class="alert alert-ok" role="status">Review generated.</div>{% endif %}
-  {% if saved %}<div class="alert alert-ok" role="status">Email draft saved.</div>{% endif %}
-  {% if approved %}<div class="alert alert-ok" role="status">Email approved. Sending is now enabled.</div>{% endif %}
-  {% if sent %}<div class="alert alert-ok" role="status">Email sent to {{ record.candidate_email }}.</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ t(error) }}</div>{% endif %}
+  {% if generated %}<div class="alert alert-ok" role="status">{{ t("Review generated.") }}</div>{% endif %}
+  {% if saved %}<div class="alert alert-ok" role="status">{{ t("Email draft saved.") }}</div>{% endif %}
+  {% if approved %}<div class="alert alert-ok" role="status">{{ t("Email approved. Sending is now enabled.") }}</div>{% endif %}
+  {% if sent %}<div class="alert alert-ok" role="status">{{ t("Email sent to") }} {{ record.candidate_email }}.</div>{% endif %}
 
   <div class="review-actions">
     {% if not (record.email and record.email.status == "sent") %}
       <form method="post" action="/setup/interviews/{{ record.id }}/review/generate">
-        <button type="submit" class="secondary">{{ "Regenerate review" if record.report or record.scores else "Generate review" }}</button>
+        <button type="submit" class="secondary">{{ t("Regenerate review") if record.report or record.scores else t("Generate review") }}</button>
       </form>
     {% endif %}
     {% if record.report or record.scores %}
-      <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review/pdf">Download PDF</a>
+      <a class="secondary as-button" href="/setup/interviews/{{ record.id }}/review/pdf">{{ t("Download PDF") }}</a>
     {% endif %}
   </div>
 
   <section class="review-grid">
     <div class="card">
       <div class="section-head">
-        <h2 class="section-title">Scores</h2>
+        <h2 class="section-title">{{ t("Scores") }}</h2>
       </div>
       {% if record.scores %}
         {% for score in record.scores %}
           {% set question = record.questions | selectattr("id", "equalto", score.question_id) | first %}
           <article class="score-card">
             <div class="score-head">
-              <span class="tag">Question {{ score.question_id }}</span>
+              <span class="tag">{{ t("Question") }} {{ score.question_id }}</span>
               <strong>{{ score.score }}/5</strong>
             </div>
             {% if question %}
-              <p class="q-text">{{ question.text }}</p>
+              <p class="q-text" dir="auto">{{ question.text }}</p>
               {% set entries = record.answers | selectattr("question_id", "equalto", score.question_id) | list %}
               {% if entries %}
                 <details>
-                  <summary>Candidate answers ({{ entries | length }})</summary>
+                  <summary>{{ t("Candidate answers") }} ({{ entries | length }})</summary>
                   {% for answer in entries %}
                     <div class="answer-entry">
                       <div class="answer-meta">
-                        <span class="tag">{{ "Follow-up" if answer.follow_up else "Main answer" }}</span>
+                        <span class="tag">{{ t("Follow-up") if answer.follow_up else t("Main answer") }}</span>
                         {% if answer.camera_covered and answer.camera_covered >= 0.2 %}
-                          <span class="tag tag-warn">Camera covered {{ (answer.camera_covered * 100) | round | int }}% of the answer</span>
+                          <span class="tag tag-warn">{{ t("Camera covered") }} {{ (answer.camera_covered * 100) | round | int }}% {{ t("of the answer") }}</span>
                         {% endif %}
                       </div>
                       {% if answer.follow_up and answer.follow_up_question %}
-                        <p class="hint">Asked: &ldquo;{{ answer.follow_up_question }}&rdquo;</p>
+                        <p class="hint" dir="auto">{{ t("Asked:") }} &ldquo;{{ answer.follow_up_question }}&rdquo;</p>
                       {% endif %}
                       <div class="answer-body">
                         {% if answer.media %}
                           <video class="answer-video" controls preload="metadata" src="/{{ answer.media }}"></video>
                         {% endif %}
-                        <p class="answer-text">{{ answer.text or "[No answer provided]" }}</p>
+                        <p class="answer-text" dir="auto">{{ answer.text or t("[No answer provided]") }}</p>
                       </div>
                     </div>
                   {% endfor %}
                 </details>
               {% endif %}
             {% endif %}
-            <p class="hint">{{ score.reason }}</p>
+            <p class="hint" dir="auto">{{ score.reason }}</p>
           </article>
         {% endfor %}
       {% else %}
-        <p class="hint">Generate the review to score the interview answers.</p>
+        <p class="hint">{{ t("Generate the review to score the interview answers.") }}</p>
       {% endif %}
     </div>
 
     <aside class="card report-card">
-      <h2 class="section-title">Report</h2>
+      <h2 class="section-title">{{ t("Report") }}</h2>
       {% if record.report %}
         <form method="post" action="/setup/interviews/{{ record.id }}/review/report">
           <label class="field">
-            <span>Strengths (one per line)</span>
-            <textarea name="strengths" rows="5">{% for item in record.report.strengths %}{{ item }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+            <span>{{ t("Strengths (one per line)") }}</span>
+            <textarea name="strengths" rows="5" dir="auto">{% for item in record.report.strengths %}{{ item }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
           </label>
           <label class="field">
-            <span>Weak points (one per line)</span>
-            <textarea name="weak_points" rows="5">{% for item in record.report.weak_points %}{{ item }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+            <span>{{ t("Weak points (one per line)") }}</span>
+            <textarea name="weak_points" rows="5" dir="auto">{% for item in record.report.weak_points %}{{ item }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
           </label>
           <label class="field">
-            <span>Recommendation</span>
+            <span>{{ t("Recommendation") }}</span>
             <select name="suggestion">
-              <option value="next round" {% if record.report.suggestion == "next round" %}selected{% endif %}>Next round</option>
-              <option value="reject" {% if record.report.suggestion == "reject" %}selected{% endif %}>Reject</option>
+              <option value="next round" {% if record.report.suggestion == "next round" %}selected{% endif %}>{{ t("Next round") }}</option>
+              <option value="reject" {% if record.report.suggestion == "reject" %}selected{% endif %}>{{ t("Reject") }}</option>
             </select>
           </label>
-          <button type="submit" class="secondary">Save report</button>
+          <button type="submit" class="secondary">{{ t("Save report") }}</button>
         </form>
       {% else %}
-        <p class="hint">No report generated yet.</p>
+        <p class="hint">{{ t("No report generated yet.") }}</p>
       {% endif %}
     </aside>
   </section>
 
   <section class="card email-card">
-    <h2>Email draft</h2>
+    <h2>{{ t("Email draft") }}</h2>
     {% if record.email %}
       <form method="post" action="/setup/interviews/{{ record.id }}/review/email">
         <label class="field">
-          <span>Subject</span>
-          <input name="subject" maxlength="200" required value="{{ record.email.subject }}"
+          <span>{{ t("Subject") }}</span>
+          <input name="subject" maxlength="200" required dir="auto" value="{{ record.email.subject }}"
                  {% if record.email.status == "sent" %}readonly{% endif %}>
         </label>
         <label class="field">
-          <span>Body</span>
-          <textarea name="body" rows="12" required
+          <span>{{ t("Body") }}</span>
+          <textarea name="body" rows="12" required dir="auto"
                     {% if record.email.status == "sent" %}readonly{% endif %}>{{ record.email.body }}</textarea>
         </label>
         {% if record.email.status != "sent" %}
           <div class="actions">
-            <button type="submit" class="secondary">Save draft</button>
+            <button type="submit" class="secondary">{{ t("Save draft") }}</button>
           </div>
         {% endif %}
       </form>
 
       <div class="email-status">
-        <span class="tag">{{ record.email.status }}</span>
+        <span class="tag">{{ t(record.email.status | title) }}</span>
         {% if record.email.status == "draft" %}
           <form method="post" action="/setup/interviews/{{ record.id }}/review/approve">
-            <button type="submit" class="primary">Approve email</button>
+            <button type="submit" class="primary">{{ t("Approve email") }}</button>
           </form>
         {% elif record.email.status == "approved" %}
           <form method="post" action="/setup/interviews/{{ record.id }}/review/send"
-                onsubmit="return confirm('Send this email to {{ record.candidate_email | e }}?')">
-            <button type="submit" class="primary">Send approved email</button>
+                onsubmit="return confirm('{{ t('Send this email to') }} {{ record.candidate_email | e }}?')">
+            <button type="submit" class="primary">{{ t("Send approved email") }}</button>
           </form>
         {% endif %}
       </div>
     {% else %}
-      <p class="hint">Generate the review to create the draft email.</p>
+      <p class="hint">{{ t("Generate the review to create the draft email.") }}</p>
     {% endif %}
   </section>
 
-  <p class="back"><a href="/setup/interviews/{{ record.id }}">← Interview</a></p>
+  <p class="back"><a href="/setup/interviews/{{ record.id }}">← {{ t("Interview") }}</a></p>
 {% endblock %}

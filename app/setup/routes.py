@@ -1,16 +1,15 @@
 import logging
 import secrets
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
-from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 from pydantic_core import to_jsonable_python
 
 from app import store
 from app.graph import GRAPHS, run_stage
+from app.i18n import get_locale
 from app.llm import LLMError, LLMUnavailableError
 from app.mailer import MailError
 from app.schemas import InterviewRecord
@@ -21,10 +20,10 @@ from app.setup.invitation import InvitationError, check_can_invite, send_invitat
 from app.setup.listing import STATUSES, list_rows
 from app.setup.team_settings import AutoInvite, load_auto_invite, save_auto_invite, should_auto_invite
 from app.tunnel import public_base_url
+from app.web import templates
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["setup"])
-templates = Jinja2Templates(directory=Path(__file__).parent.parent.parent / "templates")
 
 
 def interview_link(record: InterviewRecord) -> str:
@@ -36,7 +35,7 @@ def new_interview_form(request: Request):
     default_deadline = (datetime.now() + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
     return templates.TemplateResponse(
         request, "setup/new_interview.html",
-        {"form": {"voice": "female", "deadline": default_deadline}},
+        {"form": {"voice": "female", "deadline": default_deadline, "language": get_locale(request)}},
     )
 
 
@@ -46,6 +45,7 @@ async def create_interview(
     candidate_name: str = Form(...),
     candidate_email: str = Form(...),
     voice: str = Form("female"),
+    language: str = Form("en"),
     deadline: str = Form(...),
     job_text: str = Form(""),
     cv_text: str = Form(""),
@@ -54,7 +54,8 @@ async def create_interview(
 ):
     form = {
         "candidate_name": candidate_name, "candidate_email": candidate_email,
-        "voice": voice, "deadline": deadline, "job_text": job_text, "cv_text": cv_text,
+        "voice": voice, "language": language, "deadline": deadline,
+        "job_text": job_text, "cv_text": cv_text,
     }
 
     def show_error(message: str, status: int = 400):
@@ -71,6 +72,7 @@ async def create_interview(
             candidate_name=candidate_name.strip(),
             candidate_email=candidate_email.strip(),
             voice=voice,
+            language=language,
             deadline=deadline,
             job_text=job,
             cv_text=cv,
