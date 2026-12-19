@@ -44,13 +44,15 @@ def test_recruiter_pages_still_work_locally(client):
     assert client.get("/setup").status_code == 200
 
 
-def fake_metrics(monkeypatch, hostname=None, error=None):
+def fake_metrics(monkeypatch, hostname=None, error=None, connected=True):
     calls = []
 
     def get(url, timeout=None):
         calls.append(url)
         if error:
             raise error
+        if url.endswith("/ready"):
+            return httpx.Response(200 if connected else 503, request=httpx.Request("GET", url))
         return httpx.Response(200, json={"hostname": hostname}, request=httpx.Request("GET", url))
 
     monkeypatch.setattr(tunnel.httpx, "get", get)
@@ -62,7 +64,16 @@ def test_links_use_the_tunnel_address(monkeypatch):
     calls = fake_metrics(monkeypatch, hostname="calm-river-sky.trycloudflare.com")
 
     assert tunnel.public_base_url() == "https://calm-river-sky.trycloudflare.com"
-    assert calls == ["http://tunnel:2000/quicktunnel"]
+    assert calls == ["http://tunnel:2000/quicktunnel", "http://tunnel:2000/ready"]
+
+
+def test_a_tunnel_cloudflare_deleted_is_not_used_in_links(monkeypatch):
+    # cloudflared still shows the old address, but it no longer reaches the app
+    monkeypatch.setattr(settings, "tunnel_metrics_url", "http://tunnel:2000")
+    monkeypatch.setattr(settings, "public_base_url", "http://localhost:8000")
+    fake_metrics(monkeypatch, hostname="old-dead-link.trycloudflare.com", connected=False)
+
+    assert tunnel.public_base_url() == "http://localhost:8000"
 
 
 def test_no_tunnel_falls_back_to_public_base_url(monkeypatch):
@@ -91,7 +102,7 @@ def test_address_is_asked_again_after_a_while(monkeypatch):
     assert tunnel.public_base_url() == "https://first.trycloudflare.com"
     clock[0] += 5
     assert tunnel.public_base_url() == "https://first.trycloudflare.com"
-    assert len(calls) == 1
+    assert len(calls) == 2  # the address and the connection, asked once
 
     fake_metrics(monkeypatch, hostname="second.trycloudflare.com")
     clock[0] += tunnel.CHECK_AGAIN_AFTER
