@@ -1,11 +1,14 @@
 """The optional tunnel: which pages work from outside, and which address links use."""
 
+import base64
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app import tunnel
-from app.config import settings
+from app.config import Settings, settings
 from app.main import app
 
 THROUGH_TUNNEL = {"cf-ray": "8f1a2b3c4d5e6f70-FRA"}
@@ -107,3 +110,55 @@ def test_invitation_link_uses_the_tunnel(monkeypatch, client):
 
     page = client.get(f"/setup/interviews/{record.id}")
     assert f"https://calm-river-sky.trycloudflare.com/interview/{record.token}" in page.text
+
+
+# --- TEAM_PASSWORD: recruiter pages through the tunnel for the team ---
+
+PASSWORD = "river-lamp-orbit-42"
+
+
+def login(password, user="team"):
+    token = base64.b64encode(f"{user}:{password}".encode()).decode()
+    return {**THROUGH_TUNNEL, "authorization": f"Basic {token}"}
+
+
+@pytest.fixture
+def team_password(monkeypatch):
+    monkeypatch.setattr(settings, "team_password", PASSWORD)
+
+
+def test_recruiter_page_asks_for_the_password(client, team_password):
+    response = client.get("/setup", headers=THROUGH_TUNNEL)
+    assert response.status_code == 401
+    # this header is what makes the browser show its password box
+    assert response.headers["www-authenticate"].startswith("Basic")
+
+
+def test_right_password_opens_recruiter_pages(client, team_password):
+    assert client.get("/setup", headers=login(PASSWORD)).status_code == 200
+    assert client.get("/setup/interviews", headers=login(PASSWORD, user="heba")).status_code == 200
+
+
+@pytest.mark.parametrize("password", ["wrong-password-123", "", PASSWORD + "x", PASSWORD.upper()])
+def test_wrong_password_is_refused(client, team_password, password):
+    assert client.get("/setup", headers=login(password)).status_code == 401
+
+
+@pytest.mark.parametrize("header", ["Basic not-base64!!", "Bearer abc", "Basic", "Basic //79"])
+def test_broken_login_header_is_refused(client, team_password, header):
+    headers = {**THROUGH_TUNNEL, "authorization": header}
+    assert client.get("/setup", headers=headers).status_code == 401
+
+
+def test_candidate_parts_need_no_password(client, team_password):
+    assert client.get("/interview/some-token", headers=THROUGH_TUNNEL).status_code == 200
+
+
+def test_password_is_not_needed_locally(client, team_password):
+    assert client.get("/setup").status_code == 200
+
+
+def test_short_password_is_refused_without_showing_it():
+    with pytest.raises(ValidationError) as error:
+        Settings(team_password="short-pass1")
+    assert "short-pass1" not in str(error.value)
